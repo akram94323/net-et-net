@@ -430,7 +430,7 @@
       document.getElementById('err-submit').classList.add('hidden');
     }
 
-    const CONTACT_FALLBACK = `contactez-nous au <a href="tel:+33758695823" class="underline font-semibold">07 58 69 58 23</a> ou sur <a href="https://wa.me/33758695823" target="_blank" rel="noopener" class="underline font-semibold">WhatsApp</a>`;
+    const CONTACT_FALLBACK = `contactez-nous au <a href="tel:+33972211149" class="underline font-semibold">09 72 21 11 49</a> ou sur <a href="https://wa.me/33758695823" target="_blank" rel="noopener" class="underline font-semibold">WhatsApp</a>`;
 
     function submitErrorMessage(code) {
       switch (code) {

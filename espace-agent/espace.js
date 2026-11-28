@@ -152,6 +152,7 @@
     $('#n-rappels').textContent = t.rappels.length;
     $('#n-prospects').textContent = t.prospects.length;
     $('#btn-ajout-prospect').hidden = etat.onglet !== 'prospects';
+    $('#btn-ajout-client').hidden = etat.onglet === 'prospects';
     let html = '';
     if (etat.onglet === 'nouvelles') {
       html = t.nouvelles.map(x => {
@@ -403,6 +404,36 @@
     });
   };
 
+  $('#btn-ajout-client').onclick = () => {
+    etat.formOuvert = true; etat.sel = null; rendreListe();
+    const T = etat.tableau || {};
+    const opts = l => (l || []).map(o => '<option>' + esc(o) + '</option>').join('');
+    $('#detail').innerHTML = '<h2>Nouvelle demande client</h2><p class="muted small">Pour une demande reçue par e-mail, SupD, téléphone ou bouche-à-oreille. Elle arrive dans « 📞 Nouvelles » et se traite comme une demande du site.</p>' +
+      '<form id="form-client" novalidate><div class="grille">' +
+      champ('Nom du client *', txt('nom', '', 'ex. Sophie Martin')) +
+      champ('Téléphone *', txt('tel', '', '06 12 34 56 78', 'tel')) +
+      champ('Source', '<select name="source">' + opts(T.sources) + '</select>') +
+      champ('Prestation', '<select name="prestation">' + opts(T.prestations) + '</select>') +
+      champ('Ville / code postal', txt('ville', '', 'ex. 94000 Créteil')) +
+      champ('Surface (m²)', txt('surface', '', 'si connue', 'number')) +
+      champ('E-mail', txt('email', '', '', 'email')) +
+      '</div><label class="champ" style="margin-top:.7rem">Message / détails<textarea name="message" placeholder="copie du mail, ce que le client a dit, date souhaitée…"></textarea></label>' +
+      '<p class="erreur" id="err"></p><div class="actions"><button type="button" class="btn-ghost" id="annuler">Fermer</button><button type="submit" class="btn" id="enregistrer">Ajouter la demande</button></div></form>';
+    if (window.innerWidth < 900) $('#detail').scrollIntoView({ behavior: 'smooth' });
+    const form = $('#form-client');
+    $('#annuler').onclick = fermer;
+    form.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const d = {}; ['nom', 'tel', 'source', 'prestation', 'ville', 'surface', 'email', 'message'].forEach(k => { d[k] = form.elements[k].value.trim(); });
+      const err = $('#err'); err.textContent = '';
+      if (!d.nom) { err.textContent = 'Indique le nom du client.'; return; }
+      if (d.tel.replace(/\D/g, '').length < 9) { err.textContent = 'Indique un numéro de téléphone complet.'; return; }
+      const b = $('#enregistrer'); b.disabled = true;
+      try { await api('ajouterDemande', d); toast('📥 Demande ajoutée'); fermer(); charger(true); }
+      catch (e) { err.textContent = e.message; b.disabled = false; }
+    });
+  };
+
   /* ---------------- Démo locale (127.0.0.1/?demo) ---------------- */
   function demoApi(action) {
     const now = Date.now();
@@ -420,6 +451,8 @@
       liens: { scriptClientGuide: '#', scriptClientCourt: '#', scriptProGuide: '#', scriptProCourt: '#', tarifs: '#' },
       motifs: ['Prix trop élevé', 'A trouvé une autre entreprise', 'Projet reporté', 'Voulait seulement une idée du prix', 'Hors zone / prestation non proposée', 'Le fera lui-même', 'Autre'],
       categories: ['Notaire', 'Agence immobilière', 'Syndic', 'Bailleur social', 'EHPAD / résidence seniors', 'Commissaire de justice / mandataire', 'Déménageur', 'Autre'],
+      sources: ['E-mail', 'SupD', 'Appel reçu', 'Bouche-à-oreille', 'Réseaux sociaux', 'Autre'],
+      prestations: ['Débarras maison', 'Débarras appartement', 'Débarras cave / grenier', 'Débarras garage', 'Débarras locaux professionnels', 'Nettoyage particulier', 'Nettoyage professionnel', 'Débarras + Nettoyage', 'Autre'],
       resultatsPro: ['Intéressé – dossier en cours', 'Intéressé – présentation', 'Rappeler', 'Pas intéressé', 'Ne plus appeler', 'Pas de réponse']
     };
     if (action === 'tableau') return Promise.resolve(T);

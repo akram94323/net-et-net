@@ -136,7 +136,7 @@
   }
   function rendreLiens(t) {
     const L = t.liens || {};
-    const noms = { scriptClientGuide: 'Script client (guidé)', scriptClientCourt: 'Script client (court)', scriptProGuide: 'Script pros (guidé)', scriptProCourt: 'Script pros (court)', tarifs: 'Tarifs, FAQ, lexique' };
+    const noms = { demarrage: 'Démarrage (à lire en premier)', scriptClientGuide: 'Script client (guidé)', scriptClientCourt: 'Script client (court)', scriptProGuide: 'Script pros (guidé)', scriptProCourt: 'Script pros (court)', tarifs: 'Tarifs, FAQ, lexique' };
     $('#liens').innerHTML = Object.keys(noms).filter(k => L[k]).map(k => '<a href="' + esc(L[k]) + '" target="_blank" rel="noopener">📄 ' + esc(noms[k]) + '</a>').join('');
   }
 

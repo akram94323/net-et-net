@@ -2414,3 +2414,19 @@ opacity: 0;
     .chantier-tag-apres { background: rgba(0, 245, 212, 0.92); color: #050811; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
       clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    /* Accueil v2 : tarifs, pros, pied de page */
+    .nn-fzones { display:grid; grid-template-columns:1fr 1fr; column-gap:1.25rem; row-gap:.55rem; }
+    .nn-prix { font-family:inherit; font-variant-numeric:tabular-nums; }
+    .nn-prix-val { font-size:2.25rem; line-height:1; font-weight:700; }
+    .nn-prix-unit { font-size:.95rem; color:#94a3b8; margin-left:.25rem; font-weight:500; }
+    .nn-prix-from { font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:#94a3b8; margin-bottom:.5rem; display:block; }
+    .nn-hero-prix { margin-top:1.25rem; font-size:.9rem; color:#cbd5e1; }
+    .nn-hero-prix strong { color:#fff; }
+    .nn-hero-prix a { color:#00F5D4; }
+    .nn-hero-prix a:hover { text-decoration:underline; }
+    .nn-pro-ic { width:3rem; height:3rem; border-radius:.9rem; display:flex; align-items:center; justify-content:center; background:rgba(0,245,212,.08); border:1px solid rgba(0,245,212,.3); color:#00F5D4; margin-bottom:1.1rem; }
+    .nn-region-n { font-size:.75rem; color:#94a3b8; margin-top:.25rem; }
+    .nn-foot-cta { display:inline-flex; align-items:center; gap:.5rem; margin-top:1.25rem; font-size:.85rem; font-weight:600; padding:.6rem 1.2rem; border-radius:9999px; }
+    .nn-fzones { font-size:.82rem; }
+    .nn-fzones a { white-space:nowrap; }

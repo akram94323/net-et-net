@@ -2430,3 +2430,16 @@ opacity: 0;
     .nn-foot-cta { display:inline-flex; align-items:center; gap:.5rem; margin-top:1.25rem; font-size:.85rem; font-weight:600; padding:.6rem 1.2rem; border-radius:9999px; }
     .nn-fzones { font-size:.82rem; }
     .nn-fzones a { white-space:nowrap; }
+    .nn-prix-badge { display:inline-block; margin-bottom:1.1rem; padding:.35rem .85rem; border-radius:9999px; font-size:.82rem; font-weight:600; color:#00F5D4; background:rgba(0,245,212,.08); border:1px solid rgba(0,245,212,.3); }
+    .nn-profil { border:0; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:.6rem; }
+    .nn-profil legend { width:100%; }
+    .nn-profil label { cursor:pointer; }
+    .nn-profil input { position:absolute; opacity:0; pointer-events:none; }
+    .nn-profil span { display:inline-block; padding:.6rem 1.2rem; border-radius:9999px; font-size:.88rem; font-weight:600; color:#cbd5e1; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.03); transition:all .2s; }
+    .nn-profil input:checked + span { color:#050811; background:#00F5D4; border-color:#00F5D4; }
+    .nn-profil input:focus-visible + span { outline:2px solid #00F5D4; outline-offset:2px; }
+    .nn-reassure { display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; margin-top:1.4rem; }
+    .nn-reassure span { font-size:.85rem; color:#e2e8f0; padding:.45rem .9rem; border-radius:9999px; border:1px solid rgba(0,245,212,.25); background:rgba(0,245,212,.06); }
+    .nn-reassure b { color:#00F5D4; margin-right:.3rem; }
+    .nn-reassure-sub { margin-top:.9rem; font-size:.85rem; color:#94a3b8; }
+    .nn-reassure-sub a { color:#00F5D4; font-weight:600; }

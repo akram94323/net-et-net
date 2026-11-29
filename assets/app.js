@@ -454,6 +454,12 @@
     }
 
     if (quoteForm) {
+      // Champ « Société » affiché seulement pour les professionnels
+      document.querySelectorAll('input[name="profil"]').forEach(r => r.addEventListener('change', () => {
+        const pro = document.querySelector('input[name="profil"]:checked');
+        const w = document.getElementById('f-societe-wrap');
+        if (w) w.classList.toggle('hidden', !(pro && pro.value === 'Professionnel'));
+      }));
       const requiredIds = ['f-nom', 'f-tel', 'f-email', 'f-ville', 'f-type'];
 
       // L'erreur disparaît dès que l'utilisateur corrige un champ
@@ -553,6 +559,11 @@
             message: (function () {
               // La date est ajoutée au message : aucun changement nécessaire côté Apps Script
               let m = document.getElementById('f-msg').value.trim();
+              const pr = document.querySelector('input[name="profil"]:checked');
+              const so = document.getElementById('f-societe');
+              if (pr && pr.value === 'Professionnel') {
+                m = ('Profil : Professionnel' + (so && so.value.trim() ? ' — ' + so.value.trim() : '') + (m ? '\n\n' + m : '')).trim();
+              }
               const dv = document.getElementById('f-date');
               const fx = document.getElementById('f-flex');
               let line = '';

@@ -33,7 +33,7 @@
   <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/fonts.css?v=20261127" />
 
-  <link rel="stylesheet" href="/assets/style.css?v=20261129" />
+  <link rel="stylesheet" href="/assets/style.css?v=20261129b" />
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://net-et-net.fr/"}, {"@type": "ListItem", "position": 2, "name": "À propos"}]}</script>
 </head>
 <body class="antialiased selection:bg-cyber-cyan selection:text-cyber-bg relative">
@@ -107,7 +107,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div class="lg:col-span-6 relative scroll-node from-left">
             <div class="rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
-              <img loading="lazy" decoding="async" src="/assets/img/equipe-debarras-1080.webp" srcset="/assets/img/equipe-debarras-640.webp 640w, /assets/img/equipe-debarras-1080.webp 1080w" sizes="(min-width: 1024px) 600px, 100vw" width="1080" height="720" alt="Équipe de débarras et nettoyage (photo d'illustration)" class="w-full h-[380px] object-cover" />
+              <img loading="lazy" decoding="async" src="/assets/img/logement-vide-1080.webp" srcset="/assets/img/logement-vide-640.webp 640w, /assets/img/logement-vide-1080.webp 1080w" sizes="(min-width: 1024px) 600px, 100vw" width="1080" height="810" alt="Logement vidé et prêt à être remis en location" class="w-full h-[380px] object-cover" />
             </div>
             <div class="absolute -bottom-5 right-4 sm:right-8 glass-panel border border-cyber-cyan/40 rounded-2xl px-6 py-4 shadow-[0_10px_30px_rgba(0,245,212,0.2)]">
               <div class="font-display text-2xl font-bold text-cyber-cyan">24h</div>
@@ -131,7 +131,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div class="glass-panel rounded-xl px-4 py-3 flex items-center gap-3 text-sm text-white">
-                <svg class="ic text-cyber-cyan" aria-hidden="true" focusable="false"><use href="#i-check-circle"/></svg> Devis gratuit sous 24h
+                <svg class="ic text-cyber-cyan" aria-hidden="true" focusable="false"><use href="#i-check-circle"/></svg> Devis gratuit sous 24&nbsp;h
               </div>
               <div class="glass-panel rounded-xl px-4 py-3 flex items-center gap-3 text-sm text-white">
                 <svg class="ic text-cyber-cyan" aria-hidden="true" focusable="false"><use href="#i-check-circle"/></svg> Équipe assurée
@@ -146,7 +146,7 @@
                 <svg class="ic text-cyber-cyan" aria-hidden="true" focusable="false"><use href="#i-check-circle"/></svg> Ponctualité garantie
               </div>
               <div class="glass-panel rounded-xl px-4 py-3 flex items-center gap-3 text-sm text-white">
-                <svg class="ic text-cyber-cyan" aria-hidden="true" focusable="false"><use href="#i-check-circle"/></svg> Satisfait ou refait
+                <svg class="ic text-cyber-cyan" aria-hidden="true" focusable="false"><use href="#i-check-circle"/></svg> Clés confiées possibles
               </div>
             </div>
           </div>
@@ -161,33 +161,45 @@
               </span>
               <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mb-4">Toute la France</h2>
               <p class="text-slate-300 leading-relaxed mb-6">
-                Nous intervenons partout en France, de Paris et l'Île-de-France au Grand Est (<a href="/zones-intervention/" class="text-cyber-cyan hover:underline">voir toutes nos zones</a>). Un doute sur votre secteur ? Contactez-nous, nous trouvons toujours une solution.
+                Nous intervenons dans 94 départements, en grande ville comme à la campagne, sur le littoral comme en montagne. Choisissez votre région ci-dessous ou <a href="/zones-intervention/" class="text-cyber-cyan hover:underline">voyez la carte de nos zones</a>. Un doute sur votre secteur ? Indiquez simplement la commune dans votre demande.
               </p>
 
               <div class="grid grid-cols-2 gap-3 text-sm">
-                <a href="/debarras-paris/" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
-                  <span class="w-2 h-2 rounded-full bg-cyber-cyan"></span> Paris (75)
+                <a href="/zones-intervention/#ile-de-france" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
+                  <span class="w-2 h-2 rounded-full bg-cyber-cyan"></span> Île-de-France
                 </a>
-                <a href="/debarras-hauts-de-seine/" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
-                  <span class="w-2 h-2 rounded-full bg-cyber-cyan"></span> Hauts-de-Seine (92)
+                <a href="/zones-intervention/#grand-est" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
+                  <span class="w-2 h-2 rounded-full bg-cyber-blue"></span> Grand Est
                 </a>
-                <a href="/debarras-seine-saint-denis/" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
-                  <span class="w-2 h-2 rounded-full bg-cyber-blue"></span> Seine-Saint-Denis (93)
+                <a href="/zones-intervention/#hauts-de-france" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
+                  <span class="w-2 h-2 rounded-full bg-cyber-coral"></span> Hauts-de-France
                 </a>
-                <a href="/debarras-val-de-marne/" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
-                  <span class="w-2 h-2 rounded-full bg-cyber-blue"></span> Val-de-Marne (94)
+                <a href="/zones-intervention/#normandie" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
+                  <span class="w-2 h-2 rounded-full bg-cyber-cyan"></span> Normandie
                 </a>
-                <a href="/debarras-yvelines/" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
-                  <span class="w-2 h-2 rounded-full bg-cyber-coral"></span> Yvelines (78)
+                <a href="/zones-intervention/#centre-val-de-loire" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
+                  <span class="w-2 h-2 rounded-full bg-cyber-blue"></span> Centre-Val de Loire
                 </a>
-                <a href="/debarras-essonne/" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
-                  <span class="w-2 h-2 rounded-full bg-cyber-coral"></span> Essonne (91)
+                <a href="/zones-intervention/#bourgogne-franche-comte" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
+                  <span class="w-2 h-2 rounded-full bg-cyber-coral"></span> Bourgogne-Franche-Comté
                 </a>
-                <a href="/debarras-val-d-oise/" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
-                  <span class="w-2 h-2 rounded-full bg-cyber-cyan"></span> Val-d'Oise (95)
+                <a href="/zones-intervention/#bretagne" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
+                  <span class="w-2 h-2 rounded-full bg-cyber-cyan"></span> Bretagne
                 </a>
-                <a href="/debarras-seine-et-marne/" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
-                  <span class="w-2 h-2 rounded-full bg-cyber-cyan"></span> Seine-et-Marne (77)
+                <a href="/zones-intervention/#pays-de-la-loire" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
+                  <span class="w-2 h-2 rounded-full bg-cyber-blue"></span> Pays de la Loire
+                </a>
+                <a href="/zones-intervention/#nouvelle-aquitaine" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
+                  <span class="w-2 h-2 rounded-full bg-cyber-coral"></span> Nouvelle-Aquitaine
+                </a>
+                <a href="/zones-intervention/#auvergne-rhone-alpes" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
+                  <span class="w-2 h-2 rounded-full bg-cyber-cyan"></span> Auvergne-Rhône-Alpes
+                </a>
+                <a href="/zones-intervention/#occitanie" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
+                  <span class="w-2 h-2 rounded-full bg-cyber-blue"></span> Occitanie
+                </a>
+                <a href="/zones-intervention/#provence-alpes-cote-d-azur" class="flex items-center gap-2.5 text-slate-200 bg-white/[0.03] px-3.5 py-2.5 rounded-xl border border-white/5 hover:border-cyber-cyan/50 hover:text-white transition-colors">
+                  <span class="w-2 h-2 rounded-full bg-cyber-coral"></span> Provence-Alpes-Côte d'Azur
                 </a>
               </div>
             </div>
@@ -290,6 +302,6 @@
     <svg class="ic text-sm" aria-hidden="true" focusable="false"><use href="#i-arrow-up"/></svg>
   </button>
 
-  <script src="/assets/app.js?v=20261128d" defer></script>
+  <script src="/assets/app.js?v=20261129" defer></script>
 </body>
 </html>

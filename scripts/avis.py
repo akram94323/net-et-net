@@ -91,8 +91,7 @@ def section(fiche, avis, note_min, lien_avis):
     resume = ""
     if note and total:
         resume = (f'<p class="mt-4 text-slate-300"><span class="text-amber-400" aria-hidden="true">★</span> '
-                  f'<strong class="text-white">{str(round(note, 1)).replace(".", ",")}/5</strong> · '
-                  f'{total} avis sur Google</p>')
+                  f'{total} avis publiés sur notre fiche Google</p>')
     if avis:
         controles = ""
         if len(avis) > 1:

@@ -116,21 +116,26 @@
               </div>
 
               <div id="grp-debarras">
-                <fieldset class="est-fieldset"><legend class="est-legend">Niveau d’encombrement</legend><div class="est-grid"><label class="est-opt"><input type="radio" name="niveau" value="leger" /><span>Peu encombré<small>Quelques meubles, pièces presque vides</small></span></label><label class="est-opt"><input type="radio" name="niveau" value="moyen" /><span>Moyennement encombré<small>Logement meublé normalement</small></span></label><label class="est-opt"><input type="radio" name="niveau" value="charge" /><span>Très chargé<small>Beaucoup d’objets, cartons, stockage</small></span></label></div></fieldset>
+                <fieldset class="est-fieldset"><legend class="est-legend">Niveau d’encombrement</legend><div class="est-grid"><label class="est-opt"><input type="radio" name="niveau" value="leger" /><span>Peu encombré<small>Quelques meubles, pièces presque vides</small></span></label><label class="est-opt"><input type="radio" name="niveau" value="moyen" /><span>Moyennement encombré<small>Logement meublé normalement</small></span></label><label class="est-opt"><input type="radio" name="niveau" value="charge" /><span>Chargé<small>Beaucoup d’objets, cartons, stockage</small></span></label><label class="est-opt"><input type="radio" name="niveau" value="tres_charge" /><span>Très chargé<small>Pièces pleines, jusqu’au plafond</small></span></label></div></fieldset>
 
                 <div class="est-two est-fieldset">
                   <div><label class="est-label" for="e-etage">Étage</label><select id="e-etage" class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm"><option value="0">Rez-de-chaussée</option><option value="1">1er étage</option><option value="2">2e étage</option><option value="3">3e étage</option><option value="4">4e étage</option><option value="5">5e étage</option><option value="6">6e étage</option><option value="7">7e étage ou plus</option></select></div>
                   <fieldset class="est-fieldset" style="margin:0"><legend class="est-legend">Ascenseur</legend><div class="est-grid"><label class="est-opt"><input type="radio" name="ascenseur" value="non" checked /><span>Non</span></label><label class="est-opt"><input type="radio" name="ascenseur" value="oui" /><span>Oui</span></label></div></fieldset>
                 </div>
 
-                <fieldset class="est-fieldset"><legend class="est-legend">Stationnement du camion</legend><div class="est-grid"><label class="est-opt"><input type="radio" name="stationnement" value="facile" checked /><span>Facile<small>À proximité</small></span></label><label class="est-opt"><input type="radio" name="stationnement" value="difficile" /><span>Plus loin<small>Camion garé à distance</small></span></label></div></fieldset>
+                <fieldset class="est-fieldset"><legend class="est-legend">Stationnement du camion</legend><div class="est-grid"><label class="est-opt"><input type="radio" name="stationnement" value="facile" checked /><span>À moins de <b data-t="seuil">50</b> m<small>Camion garé près de l’entrée</small></span></label><label class="est-opt"><input type="radio" name="stationnement" value="difficile" /><span>À plus de <b data-t="seuil">50</b> m<small>Entre le camion et l’entrée du bâtiment</small></span></label></div></fieldset>
 
                 <fieldset class="est-fieldset"><legend class="est-legend">Le lieu est-il insalubre ?</legend><div class="est-grid"><label class="est-opt"><input type="radio" name="insalubre" value="non" checked /><span>Non</span></label><label class="est-opt"><input type="radio" name="insalubre" value="oui" /><span>Oui<small>Déchets, moisissures, nuisibles…</small></span></label></div></fieldset>
               </div>
 
               <div id="grp-nettoyage" hidden>
-                <fieldset class="est-fieldset"><legend class="est-legend">Type de nettoyage</legend><div class="est-grid"><label class="est-opt" id="opt-apres-debarras"><input type="radio" name="nettoyage" value="apres_debarras" /><span>Après débarras<small>5 € le m²</small></span></label><label class="est-opt"><input type="radio" name="nettoyage" value="finbail" /><span>Fin de bail / état des lieux<small>8 € le m²</small></span></label><label class="est-opt"><input type="radio" name="nettoyage" value="travaux" /><span>Après travaux<small>13 € le m²</small></span></label><label class="est-opt"><input type="radio" name="nettoyage" value="regulier" /><span>Régulier<small>Particulier ou pro, sur devis</small></span></label></div></fieldset>
+                <fieldset class="est-fieldset"><legend class="est-legend">Type de nettoyage</legend><div class="est-grid"><label class="est-opt" id="opt-apres-debarras"><input type="radio" name="nettoyage" value="apres_debarras" /><span>Après débarras<small><b data-t="net_apres_debarras">5</b> € le m²</small></span></label><label class="est-opt"><input type="radio" name="nettoyage" value="finbail" /><span>Fin de bail / état des lieux<small><b data-t="net_finbail">8</b> € le m²</small></span></label><label class="est-opt"><input type="radio" name="nettoyage" value="travaux" /><span>Après travaux<small><b data-t="net_travaux">13</b> € le m²</small></span></label><label class="est-opt"><input type="radio" name="nettoyage" value="regulier" /><span>Régulier<small>Particulier ou pro, sur devis</small></span></label></div></fieldset>
                 <fieldset id="grp-proprete" class="est-fieldset"><legend class="est-legend">État de saleté</legend><div class="est-grid"><label class="est-opt"><input type="radio" name="proprete" value="normal" checked /><span>Normal<small>Entretien courant</small></span></label><label class="est-opt"><input type="radio" name="proprete" value="tres_sale" /><span>Très sale<small>Graisse incrustée, calcaire, moisissures, logement non entretenu</small></span></label></div></fieldset>
+                <div class="est-two est-fieldset">
+                  <div><label class="est-label" for="e-fenetres">Fenêtres à laver <span class="est-hint">(<b data-t="vitres_fenetre">10</b> € l’unité)</span></label><input id="e-fenetres" type="number" inputmode="numeric" min="0" max="200" step="1" placeholder="0" class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm" /></div>
+                  <div><label class="est-label" for="e-baies">Baies vitrées <span class="est-hint">(<b data-t="vitres_baie">15</b> € l’unité)</span></label><input id="e-baies" type="number" inputmode="numeric" min="0" max="200" step="1" placeholder="0" class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm" /></div>
+                </div>
+                <div class="est-fieldset"><label class="est-label" for="e-murs">Lessivage des murs <span class="est-hint">(<b data-t="murs_m2">6</b> € le m² de mur, facultatif)</span></label><input id="e-murs" type="number" inputmode="decimal" min="0" max="5000" step="1" placeholder="Surface de murs en m², 0 si non" class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm" /></div>
               </div>
 
               <div class="est-two est-fieldset" style="margin:0">
@@ -253,6 +258,6 @@
   </button>
 
   <script src="/assets/app.js?v=20261205b" defer></script>
-  <script src="/assets/estimation.js?v=20261128" defer></script>
+  <script src="/assets/estimation.js?v=20261206" defer></script>
 </body>
 </html>

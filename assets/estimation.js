@@ -3,24 +3,26 @@
   'use strict';
 
   /* ==========================================================================
-     TARIFS — formule de Net & Net. Tout se règle ici.
-     Débarras : volume (m³) = surface ÷ diviseur ; prix = volume × prixM3, puis majorations en %.
-     Nettoyage : surface × tarif au m² selon le type ; « très sale » = + 50 % sur le nettoyage.
+     TARIFS — grille unique de Net & Net, lue sur app.net-et-net.fr/api/public/tarifs
+     (le responsable la modifie dans l'appli). Les valeurs ci-dessous servent de secours.
+     Débarras : volume (m³) = surface × m³ par m² ; prix = volume × prix du m³ (selon l'encombrement), puis majorations.
+     Nettoyage : surface × tarif au m² ; « très sale » = + % sur le nettoyage ; vitres à l'unité ; murs au m².
      ========================================================================== */
-  const TARIFS = {
-    prixM3: 50,
-    diviseur: { leger: 4, moyen: 2, charge: 1 },
-    parEtageSansAscenseur: 0.10,
-    stationnementDifficile: 0.10,
-    insalubre: 0.50,
-    nettoyageM2: { apres_debarras: 5, finbail: 8, travaux: 13 },   // « regulier » = sur devis
-    nettoyageTresSale: 0.50,
-    marge: { bas: 0.85, haut: 1.25 }
+  let T = {
+    debarras_m3: { leger: 35, moyen: 40, charge: 45, tres_charge: 50 },
+    volume_m3_par_m2: { leger: 0.25, moyen: 0.5, charge: 1.0, tres_charge: 1.5 },
+    etage_sans_ascenseur: 0.10, etage_avec_ascenseur: 0.05,
+    stationnement_seuil_m: 50, stationnement: 0.10,
+    insalubre: 1.00,
+    nettoyage_m2: { apres_debarras: 5, finbail: 8, travaux: 13 },   // « regulier » = sur devis
+    nettoyage_tres_sale: 0.50,
+    vitres_fenetre: 10, vitres_baie: 15, murs_m2: 6,
+    fourchette_site: [0.85, 1.25]
   };
 
   const LABELS = {
     type: { appartement: 'Appartement', maison: 'Maison', cave: 'Cave / grenier', garage: 'Garage / box', local: 'Local professionnel' },
-    niveau: { leger: 'peu encombré', moyen: 'moyennement encombré', charge: 'très chargé' },
+    niveau: { leger: 'peu encombré', moyen: 'moyennement encombré', charge: 'chargé', tres_charge: 'très chargé' },
     net: { apres_debarras: 'nettoyage après débarras', finbail: 'nettoyage de fin de bail', travaux: 'nettoyage après travaux', regulier: 'nettoyage régulier' }
   };
   const TYPE_FORM = {
@@ -77,16 +79,17 @@
       r.ascenseur = radio('ascenseur') === 'oui';
       r.loin = radio('stationnement') === 'difficile';
       r.insalubre = radio('insalubre') === 'oui';
-      r.volume = surface / TARIFS.diviseur[niveau];
-      const base = r.volume * TARIFS.prixM3;
-      r.lignes.push(['Débarras : ≈ ' + nombre(r.volume) + ' m³ × ' + TARIFS.prixM3 + ' €', base]);
+      r.volume = surface * T.volume_m3_par_m2[niveau];
+      const prixM3 = T.debarras_m3[niveau];
+      const base = r.volume * prixM3;
+      r.lignes.push(['Débarras : ≈ ' + nombre(r.volume) + ' m³ × ' + prixM3 + ' €', base]);
       let pct = 0;
-      if (r.etage > 0 && !r.ascenseur) {
-        const p = r.etage * TARIFS.parEtageSansAscenseur; pct += p;
-        r.lignes.push(['Sans ascenseur : ' + r.etage + ' étage' + (r.etage > 1 ? 's' : '') + ' (+' + Math.round(p * 100) + ' %)', base * p]);
+      if (r.etage > 0) {
+        const p = r.etage * (r.ascenseur ? T.etage_avec_ascenseur : T.etage_sans_ascenseur); pct += p;
+        r.lignes.push([(r.ascenseur ? 'Avec' : 'Sans') + ' ascenseur : ' + r.etage + ' étage' + (r.etage > 1 ? 's' : '') + ' (+' + Math.round(p * 100) + ' %)', base * p]);
       }
-      if (r.loin) { pct += TARIFS.stationnementDifficile; r.lignes.push(['Stationnement éloigné (+' + Math.round(TARIFS.stationnementDifficile * 100) + ' %)', base * TARIFS.stationnementDifficile]); }
-      if (r.insalubre) { pct += TARIFS.insalubre; r.lignes.push(['Lieu insalubre (+' + Math.round(TARIFS.insalubre * 100) + ' %)', base * TARIFS.insalubre]); }
+      if (r.loin) { pct += T.stationnement; r.lignes.push(['Camion à plus de ' + T.stationnement_seuil_m + ' m (+' + Math.round(T.stationnement * 100) + ' %)', base * T.stationnement]); }
+      if (r.insalubre) { pct += T.insalubre; r.lignes.push(['Lieu insalubre (+' + Math.round(T.insalubre * 100) + ' %)', base * T.insalubre]); }
       r.total += base * (1 + pct);
     }
 
@@ -96,21 +99,29 @@
       if (r.net === 'regulier') {
         r.surDevis = true;
       } else {
-        const tarif = TARIFS.nettoyageM2[r.net];
+        const tarif = T.nettoyage_m2[r.net];
         const base = surface * tarif;
         r.lignes.push([nombre(surface) + ' m² × ' + tarif + ' € (' + LABELS.net[r.net] + ')', base]);
         let t = base;
-        if (r.tresSale) { const s = base * TARIFS.nettoyageTresSale; t += s; r.lignes.push(['Très sale (+' + Math.round(TARIFS.nettoyageTresSale * 100) + ' %)', s]); }
+        if (r.tresSale) { const s = base * T.nettoyage_tres_sale; t += s; r.lignes.push(['Très sale (+' + Math.round(T.nettoyage_tres_sale * 100) + ' %)', s]); }
         r.total += t;
       }
+      const ent = id => Math.max(0, Math.min(2000, parseFloat(String($(id).value).replace(',', '.')) || 0));
+      r.fenetres = Math.round(ent('e-fenetres')); r.baies = Math.round(ent('e-baies')); r.murs = ent('e-murs');
+      if (r.fenetres || r.baies) {
+        const v = r.fenetres * T.vitres_fenetre + r.baies * T.vitres_baie;
+        r.lignes.push(['Lavage vitres : ' + r.fenetres + ' fenêtre' + (r.fenetres > 1 ? 's' : '') + ' + ' + r.baies + ' baie' + (r.baies > 1 ? 's' : ''), v]);
+        r.total += v;
+      }
+      if (r.murs) { r.lignes.push(['Lessivage des murs : ' + nombre(r.murs) + ' m² × ' + T.murs_m2 + ' €', r.murs * T.murs_m2]); r.total += r.murs * T.murs_m2; }
     }
 
     // Nettoyage régulier seul : aucun prix à afficher
-    if (r.surDevis && !withDebarras) return r;
+    if (r.surDevis && !withDebarras && !r.total) return r;
 
     let total = r.total;
-    r.min = fmt(total * TARIFS.marge.bas);
-    r.max = Math.max(r.min, fmt(total * TARIFS.marge.haut));
+    r.min = fmt(total * T.fourchette_site[0]);
+    r.max = Math.max(r.min, fmt(total * T.fourchette_site[1]));
     return r;
   }
 
@@ -124,8 +135,10 @@
     }
     if (r.service !== 'debarras') {
       parts.push(LABELS.net[r.net] + (r.net !== 'regulier' && r.tresSale ? ' (très sale)' : ''));
+      if (r.fenetres || r.baies) parts.push('vitres : ' + r.fenetres + ' fenêtre(s), ' + r.baies + ' baie(s)');
+      if (r.murs) parts.push('lessivage murs ' + nombre(r.murs) + ' m²');
     }
-    const prix = r.surDevis && r.service === 'net' ? 'prix sur devis' : (euros(r.min) + ' à ' + euros(r.max));
+    const prix = r.surDevis && r.service === 'net' && !r.total ? 'prix sur devis' : (euros(r.min) + ' à ' + euros(r.max));
     return 'Estimation en ligne (indicative) : ' + prix + '. ' + parts.join(' ; ') + '.';
   }
 
@@ -135,7 +148,7 @@
     box.hidden = true; surdevis.hidden = true; empty.hidden = true;
     if (!r) { empty.hidden = false; cta.setAttribute('aria-disabled', 'true'); cta.setAttribute('href', '/devis/'); return; }
 
-    if (r.surDevis && r.service === 'net') {
+    if (r.surDevis && r.service === 'net' && !r.total) {
       surdevis.hidden = false;
     } else {
       box.hidden = false;
@@ -147,7 +160,7 @@
         const b = document.createElement('span'); b.textContent = '≈ ' + euros(l[1]);
         li.appendChild(a); li.appendChild(b); ul.appendChild(li);
       });
-      $('est-clean').hidden = !(r.surDevis && r.service === 'deb_net');
+      $('est-clean').hidden = !r.surDevis;
     }
 
     const q = new URLSearchParams();
@@ -159,6 +172,24 @@
     q.set('note', summaryText(r));
     cta.setAttribute('href', '/devis/?' + q.toString());
     cta.removeAttribute('aria-disabled');
+  }
+
+  // affiche les tarifs dans le formulaire, puis lit la grille à jour
+  function afficherTarifs() {
+    const val = { seuil: T.stationnement_seuil_m, net_apres_debarras: T.nettoyage_m2.apres_debarras, net_finbail: T.nettoyage_m2.finbail,
+                  net_travaux: T.nettoyage_m2.travaux, vitres_fenetre: T.vitres_fenetre, vitres_baie: T.vitres_baie, murs_m2: T.murs_m2 };
+    document.querySelectorAll('[data-t]').forEach(el => { if (val[el.dataset.t] != null) el.textContent = String(val[el.dataset.t]).replace('.', ','); });
+  }
+  afficherTarifs();
+  if (window.fetch) {
+    fetch('https://app.net-et-net.fr/api/public/tarifs', { credentials: 'omit' })
+      .then(r => r.ok ? r.json() : null)
+      .then(t => {
+        if (!t || !t.debarras_m3 || !t.nettoyage_m2 || !Array.isArray(t.fourchette_site)) return;
+        Object.keys(T).forEach(k => { if (t[k] != null) T[k] = t[k]; });
+        afficherTarifs(); render();
+      })
+      .catch(() => {});
   }
 
   form.addEventListener('input', render);

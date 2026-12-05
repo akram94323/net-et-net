@@ -351,9 +351,10 @@
       document.getElementById('info-photos').classList.add('hidden');
     }
 
-    // ===== Envoi du formulaire : Google Apps Script + Drive + Telegram =====
-    // Colle ici l'URL de déploiement de ton Apps Script (elle se termine par /exec) :
-    const QUOTE_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyAFIKw9khzPvTUfzfGm1O-ABLQxMSO70dcqC0eldzH1mnUNAhnU8t6rVOTeXqE1hEsIw/exec';
+    // ===== Envoi du formulaire : serveur Net & Net (app.net-et-net.fr), secours Google Apps Script =====
+    // Les demandes arrivent sur le serveur Net & Net ; si celui-ci ne répond pas, l'ancien script Google prend le relais.
+    const QUOTE_ENDPOINT = 'https://app.net-et-net.fr/api/public/demande';
+    const QUOTE_ENDPOINT_SECOURS = 'https://script.google.com/macros/s/AKfycbyAFIKw9khzPvTUfzfGm1O-ABLQxMSO70dcqC0eldzH1mnUNAhnU8t6rVOTeXqE1hEsIw/exec';
     const formStartedAt = Date.now();
     const quoteForm = document.getElementById('quote-form');
     let isSending = false;
@@ -576,14 +577,27 @@
             photos: photos
           };
 
-          // text/plain évite la requête "preflight" que Google Apps Script n'accepte pas
-          const response = await fetch(QUOTE_ENDPOINT, {
+          // text/plain évite la requête "preflight" (aucune vérification préalable du navigateur)
+          const body = JSON.stringify(payload);
+          const envoyer = (url) => fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload),
+            body: body,
             signal: controller.signal
           });
-          const result = await response.json();
+          let result = null;
+          try {
+            const response = await envoyer(QUOTE_ENDPOINT);
+            result = await response.json();          // réponse du serveur (succès ou erreur à afficher)
+            if (!result || (!result.success && response.status >= 500)) result = null;
+          } catch (e) {
+            if (controller.signal.aborted) throw e;
+            result = null;                           // serveur injoignable : on passe au secours
+          }
+          if (!result) {
+            const response = await envoyer(QUOTE_ENDPOINT_SECOURS);
+            result = await response.json();
+          }
 
           if (result && result.success) {
             showQuoteSuccess();

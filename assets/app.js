@@ -360,7 +360,7 @@
     let isSending = false;
 
     function endpointReady() {
-      return /^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(QUOTE_ENDPOINT);
+      return /^https:\/\//.test(QUOTE_ENDPOINT) || /^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(QUOTE_ENDPOINT_SECOURS);
     }
 
     // Réduit une photo (JPEG, côté max limité) pour un envoi rapide et léger

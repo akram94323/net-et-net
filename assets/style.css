@@ -2443,3 +2443,72 @@ opacity: 0;
     .nn-reassure b { color:#00F5D4; margin-right:.3rem; }
     .nn-reassure-sub { margin-top:.9rem; font-size:.85rem; color:#94a3b8; }
     .nn-reassure-sub a { color:#00F5D4; font-weight:600; }
+
+    /* ===== Badge e-mail : même pulsation que WhatsApp (turquoise) ===== */
+    @keyframes mailPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 245, 212, 0.5); }
+      50% { box-shadow: 0 0 0 14px rgba(0, 245, 212, 0); }
+    }
+    .mail-float { animation: mailPulse 2.6s infinite; animation-delay: 1.3s; }
+    @media (prefers-reduced-motion: reduce) { .mail-float { animation: none; } }
+
+    /* ===== Bouton soleil / lune ===== */
+    .nn-theme-btn { width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: #FCD34D; cursor: pointer; }
+    .nn-theme-btn svg { width: 20px; height: 20px; }
+    .nn-theme-btn .nn-sun { display: none; }
+    html.jour .nn-theme-btn { color: #0B1220; }
+    html.jour .nn-theme-btn .nn-sun { display: block; color: #F59E0B; }
+    html.jour .nn-theme-btn .nn-moon { display: none; }
+
+    /* ===== MODE JOUR ===== */
+    html.jour { color-scheme: light; }
+    html.jour body { background-color: #F4F7FB; color: #1E293B; }
+    html.jour .text-white, html.jour .text-slate-100 { color: #0B1220; }
+    html.jour .text-slate-200 { color: #1E293B; }
+    html.jour .text-slate-300, html.jour .text-slate-300\/90 { color: #334155; }
+    html.jour .text-slate-400 { color: #475569; }
+    html.jour .text-slate-500 { color: #64748B; }
+    html.jour .text-cyber-cyan, html.jour .text-cyber-cyan\/80 { color: #0A8F80; }
+    html.jour .text-cyber-blue { color: #0369A1; }
+    html.jour .text-gradient-cyan { background: linear-gradient(135deg, #0A8F80 0%, #0369A1 100%); -webkit-background-clip: text; background-clip: text; }
+    html.jour .text-gradient-hero { background: linear-gradient(180deg, #0B1220 0%, #334155 100%); -webkit-background-clip: text; background-clip: text; }
+    /* ce qui reste blanc : boutons et pastilles colorés */
+    html.jour .btn-neon-coral, html.jour .btn-neon-coral *, html.jour .wa-float, html.jour .bg-cyber-coral, html.jour [class*="bg-[#25D366]"] { color: #fff; }
+    html.jour .mail-float { color: #060A14; }
+    html.jour .glass-panel { background: rgba(255, 255, 255, 0.85); border-color: rgba(15, 23, 42, 0.10); box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06); }
+    html.jour .spotlight-card { background: #FFFFFF; border-color: rgba(15, 23, 42, 0.08); box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06); }
+    html.jour [class*="border-white"] { border-color: rgba(15, 23, 42, 0.12); }
+    html.jour [class*="bg-white\/"] { background-color: rgba(15, 23, 42, 0.04); }
+    html.jour .bg-white { background-color: #0B1220; }
+    html.jour #burger-btn .bg-white { background-color: #0B1220; }
+    html.jour .bg-cyber-bg, html.jour .bg-cyber-bg\/90, html.jour [class*="bg-[#050811]"], html.jour [class*="bg-[#0"] { background-color: rgba(244, 247, 251, 0.94); }
+    html.jour footer { background-color: #EAF0F7; }
+    html.jour .cyber-grid { background-image: linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px); }
+    html.jour .halo, html.jour [class*="blur-3xl"] { opacity: 0.35; }
+    html.jour input, html.jour select, html.jour textarea { background-color: #FFFFFF !important; color: #0B1220 !important; border-color: rgba(15, 23, 42, 0.18) !important; }
+    html.jour input::placeholder, html.jour textarea::placeholder { color: #94A3B8; }
+    html.jour .btn-neon-cyan { color: #0A6F64; border-color: rgba(10, 143, 128, 0.45); background: rgba(0, 245, 212, 0.10); }
+    html.jour .btn-estimer { color: #0A6F64; border-color: rgba(10, 143, 128, 0.45); }
+    html.jour ::-webkit-scrollbar-track { background: #EAF0F7; }
+    html.jour ::-webkit-scrollbar-thumb { background: #CBD5E1; }
+    html.jour #nn-cookie { background: #FFFFFF; color: #1E293B; border-color: rgba(15, 23, 42, 0.12); box-shadow: 0 20px 60px rgba(15, 23, 42, 0.18); }
+    html.jour #nn-cookie .nn-btn-ghost { color: #1E293B; border-color: rgba(15, 23, 42, 0.25); }
+    html.jour .nn-hero-prix { color: #475569; }
+    html.jour .nn-hero-prix strong { color: #0B1220; }
+    html.jour .nn-hero-prix a, html.jour .nn-reassure b, html.jour .nn-reassure-sub a { color: #0A8F80; }
+    html.jour .nn-pro-ic { color: #0A8F80; background: rgba(0, 245, 212, 0.12); }
+    html.jour .nn-profil span { color: #334155; border-color: rgba(15, 23, 42, 0.18); }
+    html.jour .nn-profil input:checked + span { color: #050811; }
+    html.jour .nn-reassure span { color: #1E293B; background: #fff; }
+    html.jour .nn-prix-badge { color: #0A6F64; }
+    html.jour [style*="color:#00F5D4"]:not(input) { color: #0A8F80 !important; }
+    html.jour .bg-gradient-to-br[class*="from-[#0D192E]"] { background-image: linear-gradient(135deg, #E6FBF8 0%, #EEF6FF 55%, #FFF0F3 100%); }
+
+    /* ===== Badges WhatsApp + e-mail : à moitié cachés au bord droit, ils sortent au survol / au toucher ===== */
+    .nn-dock { right: 0; transform: translateX(50%); transition: transform .35s cubic-bezier(.22,1,.36,1); }
+    .wa-float.nn-dock { bottom: 24px; }
+    .mail-float.nn-dock { bottom: 92px; }
+    .nn-dock:hover, .nn-dock:focus-visible, .nn-dock.nn-sorti { transform: translateX(-16px); }
+    .nn-dock > span { display: none !important; }
+    #scroll-top-btn { bottom: 160px !important; }
+    @media (prefers-reduced-motion: reduce) { .nn-dock { transition: none; } }

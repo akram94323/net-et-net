@@ -672,3 +672,43 @@
     prefillFromUrl();
     window.addEventListener('load', checkBrokenImages);
     setTimeout(checkBrokenImages, 4000);
+
+/* ===== Mode jour / nuit (soleil / lune) — choix gardé dans le navigateur ===== */
+(function () {
+  function appliquer(jour) {
+    document.documentElement.classList.toggle('jour', jour);
+    document.querySelectorAll('.nn-theme-btn').forEach(function (b) {
+      b.setAttribute('aria-label', jour ? 'Passer en mode nuit' : 'Passer en mode jour');
+      b.setAttribute('aria-pressed', jour ? 'true' : 'false');
+    });
+  }
+  function init() {
+    appliquer(document.documentElement.classList.contains('jour'));
+    document.querySelectorAll('.nn-theme-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var jour = !document.documentElement.classList.contains('jour');
+        try { localStorage.setItem('nnTheme', jour ? 'jour' : 'nuit'); } catch (e) { /* navigation privée */ }
+        appliquer(jour);
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+/* Badges WhatsApp / e-mail : au doigt, 1er appui = le badge sort, 2e appui = ouvre */
+(function () {
+  function init() {
+    document.querySelectorAll('.nn-dock').forEach(function (b) {
+      var t;
+      b.addEventListener('touchstart', function (e) {
+        if (!b.classList.contains('nn-sorti')) {
+          e.preventDefault();
+          document.querySelectorAll('.nn-dock.nn-sorti').forEach(function (x) { x.classList.remove('nn-sorti'); });
+          b.classList.add('nn-sorti');
+          clearTimeout(t); t = setTimeout(function () { b.classList.remove('nn-sorti'); }, 4000);
+        }
+      }, { passive: false });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

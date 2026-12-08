@@ -2451,6 +2451,11 @@ opacity: 0;
     }
     .mail-float { animation: mailPulse 2.6s infinite; animation-delay: 1.3s; }
     @media (prefers-reduced-motion: reduce) { .mail-float { animation: none; } }
+    /* ===== Badge téléphone : même forme, corail ===== */
+    @keyframes telPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.5); } 50% { box-shadow: 0 0 0 14px rgba(244, 63, 94, 0); } }
+    .tel-float { animation: telPulse 2.6s infinite; animation-delay: .65s; }
+    @media (prefers-reduced-motion: reduce) { .tel-float { animation: none; } }
+    html.jour .tel-float { color: #fff; }
 
     /* ===== Bouton soleil / lune ===== */
     .nn-theme-btn { width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: #FCD34D; cursor: pointer; }
@@ -2506,9 +2511,10 @@ opacity: 0;
 
     /* ===== Badges WhatsApp + e-mail : à moitié cachés au bord droit, ils sortent au survol / au toucher ===== */
     .nn-dock { right: 0; transform: translateX(50%); transition: transform .35s cubic-bezier(.22,1,.36,1); }
-    .wa-float.nn-dock { bottom: 24px; }
-    .mail-float.nn-dock { bottom: 92px; }
+    .wa-float.nn-dock { bottom: calc(50% - 102px); }
+    .mail-float.nn-dock { bottom: calc(50% - 34px); }
+    .tel-float.nn-dock { bottom: calc(50% + 34px); }
     .nn-dock:hover, .nn-dock:focus-visible, .nn-dock.nn-sorti { transform: translateX(-16px); }
     .nn-dock > span { display: none !important; }
-    #scroll-top-btn { bottom: 160px !important; }
+    #scroll-top-btn { bottom: 24px !important; }
     @media (prefers-reduced-motion: reduce) { .nn-dock { transition: none; } }

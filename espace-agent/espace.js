@@ -408,7 +408,7 @@
     etat.formOuvert = true; etat.sel = null; rendreListe();
     const T = etat.tableau || {};
     const opts = l => (l || []).map(o => '<option>' + esc(o) + '</option>').join('');
-    $('#detail').innerHTML = '<h2>Nouvelle demande client</h2><p class="muted small">Pour une demande reçue par e-mail, SupD, téléphone ou bouche-à-oreille. Elle arrive dans « 📞 Nouvelles » et se traite comme une demande du site.</p>' +
+    $('#detail').innerHTML = '<h2>Nouvelle demande client</h2><p class="muted small">Pour une demande reçue par e-mail, SuD, téléphone ou bouche-à-oreille. Elle arrive dans « 📞 Nouvelles » et se traite comme une demande du site.</p>' +
       '<form id="form-client" novalidate><div class="grille">' +
       champ('Nom du client *', txt('nom', '', 'ex. Sophie Martin')) +
       champ('Téléphone *', txt('tel', '', '06 12 34 56 78', 'tel')) +
@@ -451,7 +451,7 @@
       liens: { scriptClientGuide: '#', scriptClientCourt: '#', scriptProGuide: '#', scriptProCourt: '#', tarifs: '#' },
       motifs: ['Prix trop élevé', 'A trouvé une autre entreprise', 'Projet reporté', 'Voulait seulement une idée du prix', 'Hors zone / prestation non proposée', 'Le fera lui-même', 'Autre'],
       categories: ['Notaire', 'Agence immobilière', 'Syndic', 'Bailleur social', 'EHPAD / résidence seniors', 'Commissaire de justice / mandataire', 'Déménageur', 'Autre'],
-      sources: ['E-mail', 'SupD', 'Appel reçu', 'Bouche-à-oreille', 'Réseaux sociaux', 'Autre'],
+      sources: ['E-mail', 'SuD', 'Appel reçu', 'Bouche-à-oreille', 'Réseaux sociaux', 'Autre'],
       prestations: ['Débarras maison', 'Débarras appartement', 'Débarras cave / grenier', 'Débarras garage', 'Débarras locaux professionnels', 'Nettoyage particulier', 'Nettoyage professionnel', 'Débarras + Nettoyage', 'Autre'],
       resultatsPro: ['Intéressé – dossier en cours', 'Intéressé – présentation', 'Rappeler', 'Pas intéressé', 'Ne plus appeler', 'Pas de réponse']
     };

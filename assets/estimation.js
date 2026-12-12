@@ -17,7 +17,8 @@
     nettoyage_m2: { apres_debarras: 5, finbail: 8, travaux: 13 },   // « regulier » = sur devis
     nettoyage_tres_sale: 0.50,
     vitres_fenetre: 10, vitres_baie: 15, murs_m2: 6,
-    fourchette_site: [0.85, 1.25]
+    fourchette_site: [0.85, 1.25],
+    minimum_intervention: 300          // € TTC : minimum facturé par intervention
   };
 
   const LABELS = {
@@ -122,6 +123,8 @@
     let total = r.total;
     r.min = fmt(total * T.fourchette_site[0]);
     r.max = Math.max(r.min, fmt(total * T.fourchette_site[1]));
+    const mini = +T.minimum_intervention || 0;
+    if (mini && r.min < mini) { r.minimum = true; r.min = mini; r.max = Math.max(r.max, mini); }
     return r;
   }
 
@@ -138,7 +141,7 @@
       if (r.fenetres || r.baies) parts.push('vitres : ' + r.fenetres + ' fenêtre(s), ' + r.baies + ' baie(s)');
       if (r.murs) parts.push('lessivage murs ' + nombre(r.murs) + ' m²');
     }
-    const prix = r.surDevis && r.service === 'net' && !r.total ? 'prix sur devis' : (euros(r.min) + ' à ' + euros(r.max));
+    const prix = r.surDevis && r.service === 'net' && !r.total ? 'prix sur devis' : (r.min === r.max ? euros(r.min) + ' (minimum d’intervention)' : euros(r.min) + ' à ' + euros(r.max));
     return 'Estimation en ligne (indicative) : ' + prix + '. ' + parts.join(' ; ') + '.';
   }
 
@@ -152,7 +155,8 @@
       surdevis.hidden = false;
     } else {
       box.hidden = false;
-      $('est-range').textContent = 'Entre ' + euros(r.min) + ' et ' + euros(r.max);
+      $('est-range').textContent = r.min === r.max ? euros(r.min) : 'Entre ' + euros(r.min) + ' et ' + euros(r.max);
+      $('est-mini').hidden = !r.minimum;
       const ul = $('est-lines'); ul.textContent = '';
       r.lignes.forEach(l => {
         const li = document.createElement('li');

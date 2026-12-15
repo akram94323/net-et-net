@@ -18,7 +18,8 @@
     nettoyage_tres_sale: 0.50,
     vitres_fenetre: 10, vitres_baie: 15, murs_m2: 6,
     fourchette_site: [0.85, 1.25],
-    minimum_intervention: 300          // € TTC : minimum facturé par intervention
+    minimum_intervention: 300,         // € TTC : minimum d'un débarras (nettoyage compris)
+    minimum_nettoyage: 150             // € TTC : minimum d'un nettoyage seul
   };
 
   const LABELS = {
@@ -123,7 +124,8 @@
     let total = r.total;
     r.min = fmt(total * T.fourchette_site[0]);
     r.max = Math.max(r.min, fmt(total * T.fourchette_site[1]));
-    const mini = +T.minimum_intervention || 0;
+    const mini = +(withDebarras ? T.minimum_intervention : T.minimum_nettoyage) || 0;
+    r.mini = mini;
     if (mini && r.min < mini) { r.minimum = true; r.min = mini; r.max = Math.max(r.max, mini); }
     return r;
   }
@@ -157,6 +159,7 @@
       box.hidden = false;
       $('est-range').textContent = r.min === r.max ? euros(r.min) : 'Entre ' + euros(r.min) + ' et ' + euros(r.max);
       $('est-mini').hidden = !r.minimum;
+      if ($('est-minv')) $('est-minv').textContent = euros(r.mini || 0);
       const ul = $('est-lines'); ul.textContent = '';
       r.lignes.forEach(l => {
         const li = document.createElement('li');

@@ -2430,6 +2430,11 @@ opacity: 0;
     .nn-foot-cta { display:inline-flex; align-items:center; gap:.5rem; margin-top:1.25rem; font-size:.85rem; font-weight:600; padding:.6rem 1.2rem; border-radius:9999px; }
     .nn-fzones { font-size:.82rem; }
     .nn-fzones a { white-space:nowrap; }
+    .nn-img-certi { position:relative; }
+    .nn-certi { position:absolute; left:12px; bottom:12px; display:flex; align-items:center; gap:8px; padding:7px 12px 7px 8px; border-radius:12px; background:rgba(255,255,255,.95); color:#0b3d2e; box-shadow:0 6px 18px rgba(0,0,0,.35); line-height:1.15; pointer-events:none; }
+    .nn-certi svg { width:26px; height:26px; flex:none; }
+    .nn-certi b { display:block; font-size:13px; font-weight:800; letter-spacing:.06em; }
+    .nn-certi span { display:block; font-size:11px; font-weight:600; color:#3d5a50; }
     .nn-prix-badge { display:inline-block; margin-bottom:1.1rem; padding:.35rem .85rem; border-radius:9999px; font-size:.82rem; font-weight:600; color:#00F5D4; background:rgba(0,245,212,.08); border:1px solid rgba(0,245,212,.3); }
     .nn-profil { border:0; padding:0; margin:0; display:flex; flex-wrap:wrap; gap:.6rem; }
     .nn-profil legend { width:100%; }

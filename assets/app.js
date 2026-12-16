@@ -708,3 +708,39 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* Mesure d'audience maison, sans cookie ni stockage dans le navigateur (16/12/2026).
+   Envoie seulement : la page vue, le site d'origine, et les clics « Appeler », WhatsApp, e-mail ou formulaire de devis.
+   Aucune donnée saisie n'est envoyée. L'adresse IP n'est pas enregistrée (voir /confidentialite/). */
+(function () {
+  'use strict';
+  var URL_M = 'https://app.net-et-net.fr/api/public/mesure';
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-mesure-off]');
+    if (!b) return;
+    try { localStorage.setItem('nn_mesure_off', '1'); } catch (x) {}
+    b.textContent = 'c’est fait : vous n’êtes plus compté sur cet appareil';
+  });
+  var refus = false;
+  try { refus = localStorage.getItem('nn_mesure_off') === '1'; } catch (e) {}
+  if (refus || navigator.doNotTrack === '1' || window.doNotTrack === '1' || !navigator.sendBeacon) return;
+  function envoi(o) {
+    o.p = location.pathname;
+    try { navigator.sendBeacon(URL_M, new Blob([JSON.stringify(o)], { type: 'text/plain' })); } catch (e) {}
+  }
+  var ref = '';
+  try { if (document.referrer && new URL(document.referrer).hostname !== location.hostname) ref = new URL(document.referrer).hostname; } catch (e) {}
+  var utm = (location.search.match(/[?&]utm_source=([^&]+)/) || [])[1] || '';
+  envoi({ t: 'v', r: ref, u: decodeURIComponent(utm) });
+  setInterval(function () { if (document.visibilityState === 'visible') envoi({ t: 'h' }); }, 15000);
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    var h = a.getAttribute('href') || '';
+    var k = /^tel:/.test(h) ? 'tel' : /wa\.me|whatsapp/.test(h) ? 'wa' : /^mailto:/.test(h) ? 'mail' : null;
+    if (k) envoi({ t: 'a', a: k });
+  }, true);
+  document.addEventListener('submit', function (e) {
+    if (e.target && e.target.id === 'quote-form') envoi({ t: 'a', a: 'form' });
+  }, true);
+})();

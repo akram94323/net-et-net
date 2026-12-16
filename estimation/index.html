@@ -8,7 +8,7 @@
   <script src="/assets/consent.js?v=20261119" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Estimation de prix débarras et nettoyage en ligne | Net &amp; Net</title>
-  <meta name="description" content="Estimez en 1 minute le prix indicatif de votre débarras ou nettoyage en Île-de-France. Estimation sous réserve, devis précis et gratuit sous 24 h." />
+  <meta name="description" content="Estimez en 1 minute le prix indicatif de votre débarras, nettoyage ou traitement des nuisibles en Île-de-France. Estimation sous réserve, devis précis et gratuit sous 24 h." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://net-et-net.fr/estimation/" />
   <meta name="theme-color" content="#050811" />
@@ -111,12 +111,17 @@
 
           <div class="est-wrap">
             <form id="est-form" class="est-card" novalidate aria-label="Formulaire d'estimation">
-              <fieldset class="est-fieldset"><legend class="est-legend">Que souhaitez-vous ?</legend><div class="est-grid cols3"><label class="est-opt"><input type="radio" name="service" value="debarras" checked /><span>Débarras<small>Vider et évacuer</small></span></label><label class="est-opt"><input type="radio" name="service" value="deb_net" /><span>Débarras + nettoyage<small>Vider puis nettoyer</small></span></label><label class="est-opt"><input type="radio" name="service" value="net" /><span>Nettoyage seul<small>Sans débarras</small></span></label></div></fieldset>
+              <fieldset class="est-fieldset"><legend class="est-legend">Que souhaitez-vous ?</legend><div class="est-grid"><label class="est-opt"><input type="radio" name="service" value="debarras" checked /><span>Débarras<small>Vider et évacuer</small></span></label><label class="est-opt"><input type="radio" name="service" value="deb_net" /><span>Débarras + nettoyage<small>Vider puis nettoyer</small></span></label><label class="est-opt"><input type="radio" name="service" value="net" /><span>Nettoyage seul<small>Sans débarras</small></span></label><label class="est-opt"><input type="radio" name="service" value="nui" /><span>Nuisibles<small>Punaises, cafards, rats, puces, guêpes</small></span></label></div></fieldset>
 
-              <fieldset class="est-fieldset"><legend class="est-legend">Quel type de lieu ?</legend><div class="est-grid cols3"><label class="est-opt"><input type="radio" name="type" value="appartement" /><span>Appartement</span></label><label class="est-opt"><input type="radio" name="type" value="maison" /><span>Maison</span></label><label class="est-opt"><input type="radio" name="type" value="cave" /><span>Cave / grenier</span></label><label class="est-opt"><input type="radio" name="type" value="garage" /><span>Garage / box</span></label><label class="est-opt"><input type="radio" name="type" value="local" /><span>Local professionnel</span></label></div></fieldset>
+              <div id="grp-nuisibles" hidden>
+                <fieldset class="est-fieldset"><legend class="est-legend">Quel nuisible ?</legend><div class="est-grid cols3"><label class="est-opt"><input type="radio" name="nuisible" value="punaises" /><span>Punaises de lit</span></label><label class="est-opt"><input type="radio" name="nuisible" value="cafards" /><span>Cafards / blattes</span></label><label class="est-opt"><input type="radio" name="nuisible" value="rats" /><span>Rats / souris</span></label><label class="est-opt"><input type="radio" name="nuisible" value="puces" /><span>Puces</span></label><label class="est-opt"><input type="radio" name="nuisible" value="guepes" /><span>Guêpes / frelons</span></label></div></fieldset>
+                <fieldset id="grp-logement" class="est-fieldset" hidden><legend class="est-legend">Votre logement</legend><div class="est-grid" id="opts-logement"></div></fieldset>
+              </div>
+
+              <fieldset id="grp-type" class="est-fieldset"><legend class="est-legend">Quel type de lieu ?</legend><div class="est-grid cols3"><label class="est-opt"><input type="radio" name="type" value="appartement" /><span>Appartement</span></label><label class="est-opt"><input type="radio" name="type" value="maison" /><span>Maison</span></label><label class="est-opt"><input type="radio" name="type" value="cave" /><span>Cave / grenier</span></label><label class="est-opt"><input type="radio" name="type" value="garage" /><span>Garage / box</span></label><label class="est-opt"><input type="radio" name="type" value="local" /><span>Local professionnel</span></label></div></fieldset>
 
               <div class="est-two est-fieldset">
-                <div><label class="est-label" for="e-surface">Surface (m²)</label><input id="e-surface" type="number" inputmode="decimal" min="1" max="2000" step="1" placeholder="Ex : 60" class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm" /></div>
+                <div id="grp-surface"><label class="est-label" for="e-surface">Surface (m²)</label><input id="e-surface" type="number" inputmode="decimal" min="1" max="2000" step="1" placeholder="Ex : 60" class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm" /></div>
                 <div><label class="est-label" for="e-ville">Ville / code postal <span class="est-hint">(facultatif)</span></label><input id="e-ville" type="text" autocomplete="postal-code" placeholder="94270 Le Kremlin-Bicêtre" class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm" /></div>
               </div>
 
@@ -151,6 +156,7 @@
 
             <aside class="est-card est-sticky" aria-live="polite" aria-label="Résultat de l'estimation">
               <div id="est-empty" class="est-empty">Choisissez le type de lieu, indiquez la surface et le niveau d’encombrement : votre estimation s’affiche ici.</div>
+              <div id="est-nui" class="est-result-box" hidden><span class="est-badge">Forfait</span><div id="est-nui-prix" class="est-range"></div><p class="est-sub">Prix TTC</p><ul id="est-nui-lines" class="est-lines"></ul><p class="est-note"><strong class="text-white">Forfait TTC.</strong> Traitement par un applicateur certifié Certibiocide, attestation à chaque passage, aucun frais de déplacement. Le forfait est confirmé par un devis écrit avant l’intervention.</p></div>
               <div id="est-result" class="est-result-box" hidden>
                 <span class="est-badge">Estimation indicative</span>
                 <div id="est-range" class="est-range"></div>
@@ -270,6 +276,6 @@
   </button>
 
   <script src="/assets/app.js?v=20261209" defer></script>
-  <script src="/assets/estimation.js?v=20261215" defer></script>
+  <script src="/assets/estimation.js?v=20261216" defer></script>
 </body>
 </html>

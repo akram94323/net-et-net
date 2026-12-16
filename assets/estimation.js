@@ -19,7 +19,18 @@
     vitres_fenetre: 10, vitres_baie: 15, murs_m2: 6,
     fourchette_site: [0.85, 1.25],
     minimum_intervention: 300,         // € TTC : minimum d'un débarras (nettoyage compris)
-    minimum_nettoyage: 150             // € TTC : minimum d'un nettoyage seul
+    minimum_nettoyage: 150,            // € TTC : minimum d'un nettoyage seul
+    nuisibles: { punaises_t1: 390, punaises_t3: 590, punaises_t5: 790, cafards_t2: 350, cafards_t5: 500,
+                 rats_appart: 350, rats_maison: 790, puces_appart: 350, puces_maison: 690, guepes: 150 }
+  };
+
+  // Nuisibles : forfaits fixes TTC (2 passages, guêpes 1 passage) ; null = sur devis
+  const NUI = {
+    punaises: { nom: 'Punaises de lit', passages: 2, choix: [['t1', 'Studio / T1', 'punaises_t1'], ['t3', 'T2 / T3', 'punaises_t3'], ['t5', 'T4 / T5', 'punaises_t5'], ['maison', 'Maison', null]] },
+    cafards: { nom: 'Cafards / blattes', passages: 2, choix: [['t2', 'Studio à T2', 'cafards_t2'], ['t5', 'T3 à T5', 'cafards_t5'], ['maison', 'Maison', null]] },
+    rats: { nom: 'Rats / souris', passages: 2, choix: [['appart', 'Appartement', 'rats_appart'], ['maison', 'Maison', 'rats_maison']] },
+    puces: { nom: 'Puces', passages: 2, choix: [['appart', 'Appartement', 'puces_appart'], ['maison', 'Maison', 'puces_maison']] },
+    guepes: { nom: 'Guêpes / frelons', passages: 1, choix: [] }
   };
 
   const LABELS = {
@@ -51,6 +62,27 @@
   // Affiche / masque les blocs selon la prestation choisie
   function syncVisibility() {
     const service = radio('service');
+    const nui = service === 'nui';
+    $('grp-nuisibles').hidden = !nui;
+    $('grp-type').hidden = nui;
+    $('grp-surface').hidden = nui;
+    if (nui) {
+      $('grp-debarras').hidden = true; $('grp-nettoyage').hidden = true;
+      const n = NUI[radio('nuisible')];
+      const box = $('opts-logement');
+      const cle = n ? radio('nuisible') : '';
+      if (box.dataset.pour !== cle) {
+        box.dataset.pour = cle; box.textContent = '';
+        (n ? n.choix : []).forEach(c => {
+          const l = document.createElement('label'); l.className = 'est-opt';
+          const i = document.createElement('input'); i.type = 'radio'; i.name = 'logement'; i.value = c[0];
+          const sp = document.createElement('span'); sp.textContent = c[1];
+          l.appendChild(i); l.appendChild(sp); box.appendChild(l);
+        });
+      }
+      $('grp-logement').hidden = !(n && n.choix.length);
+      return { service, withDebarras: false, withNet: false };
+    }
     const withDebarras = service === 'debarras' || service === 'deb_net';
     const withNet = service === 'deb_net' || service === 'net';
     $('grp-debarras').hidden = !withDebarras;
@@ -65,8 +97,23 @@
     return { service, withDebarras, withNet };
   }
 
+  function computeNui() {
+    const k = radio('nuisible'), n = NUI[k];
+    if (!n) return null;
+    const r = { service: 'nui', nuisible: k, ville: $('e-ville').value.trim().slice(0, 80), date: $('e-date').value, flex: $('e-flex').checked };
+    if (!n.choix.length) { r.logement = ''; r.prix = +T.nuisibles.guepes || null; }
+    else {
+      const c = n.choix.find(x => x[0] === radio('logement'));
+      if (!c) return null;
+      r.logement = c[1]; r.prix = c[2] ? (+T.nuisibles[c[2]] || null) : null;
+    }
+    r.nom = n.nom; r.passages = n.passages;
+    return r;
+  }
+
   function compute() {
     const { service, withDebarras, withNet } = syncVisibility();
+    if (service === 'nui') return computeNui();
     const type = radio('type');
     const niveau = radio('niveau');
     const surface = parseFloat(String($('e-surface').value).replace(',', '.'));
@@ -131,6 +178,7 @@
   }
 
   function summaryText(r) {
+    if (r.service === 'nui') return 'Estimation en ligne : traitement ' + r.nom.toLowerCase() + (r.logement ? ', ' + r.logement : '') + ' : ' + (r.prix ? r.prix.toLocaleString('fr-FR') + ' € TTC (forfait ' + r.passages + ' passage' + (r.passages > 1 ? 's' : '') + ')' : 'sur devis') + '.';
     const parts = [LABELS.type[r.type] + ', ' + r.surface + ' m²'];
     if (r.service !== 'net') {
       parts.push(LABELS.niveau[r.niveau] + ' (≈ ' + nombre(r.volume) + ' m³)');
@@ -150,7 +198,24 @@
   function render() {
     const r = compute();
     const box = $('est-result'), empty = $('est-empty'), surdevis = $('est-surdevis'), cta = $('est-cta');
-    box.hidden = true; surdevis.hidden = true; empty.hidden = true;
+    const nuiBox = $('est-nui');
+    box.hidden = true; surdevis.hidden = true; empty.hidden = true; nuiBox.hidden = true;
+    if (radio('service') === 'nui') empty.textContent = 'Choisissez le nuisible et votre logement : votre forfait s’affiche ici.';
+    else empty.textContent = 'Choisissez le type de lieu, indiquez la surface et le niveau d’encombrement : votre estimation s’affiche ici.';
+    if (r && r.service === 'nui') {
+      nuiBox.hidden = false;
+      $('est-nui-prix').textContent = r.prix ? r.prix.toLocaleString('fr-FR') + ' €' : 'Sur devis';
+      const ul = $('est-nui-lines'); ul.textContent = '';
+      [[r.nom, r.logement || 'Forfait'], ['Passages compris', String(r.passages)]].forEach(l => {
+        const li = document.createElement('li'); const a = document.createElement('span'); a.textContent = l[0];
+        const b = document.createElement('span'); b.textContent = l[1]; li.appendChild(a); li.appendChild(b); ul.appendChild(li);
+      });
+      const q = new URLSearchParams(); q.set('type', 'Traitement nuisibles');
+      if (r.ville) q.set('ville', r.ville); if (r.date) q.set('date', r.date); if (r.flex) q.set('flex', '1');
+      q.set('note', summaryText(r));
+      cta.setAttribute('href', '/devis/?' + q.toString()); cta.removeAttribute('aria-disabled');
+      return;
+    }
     if (!r) { empty.hidden = false; cta.setAttribute('aria-disabled', 'true'); cta.setAttribute('href', '/devis/'); return; }
 
     if (r.surDevis && r.service === 'net' && !r.total) {

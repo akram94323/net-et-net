@@ -597,6 +597,11 @@
 
           if (result && result.success) {
             showQuoteSuccess();
+            if (payload.elapsed >= 2500) {
+              document.dispatchEvent(new Event('nn-devis-accepte-serveur'));
+              const choix = (Array.isArray(window.dataLayer) ? window.dataLayer : []).slice().reverse().find(x => x && x.event === 'cookie_consent_update');
+              if (choix && choix.consent_analytics === true) window.dataLayer.push({event:'generate_lead'});
+            }
           } else {
             throw new Error((result && result.error) || 'SERVER');
           }
@@ -740,7 +745,7 @@
     var k = /^tel:/.test(h) ? 'tel' : /wa\.me|whatsapp/.test(h) ? 'wa' : /^mailto:/.test(h) ? 'mail' : null;
     if (k) envoi({ t: 'a', a: k });
   }, true);
-  document.addEventListener('submit', function (e) {
-    if (e.target && e.target.id === 'quote-form') envoi({ t: 'a', a: 'form' });
-  }, true);
+  document.addEventListener('nn-devis-accepte-serveur', function () {
+    envoi({ t: 'a', a: 'form' });
+  });
 })();

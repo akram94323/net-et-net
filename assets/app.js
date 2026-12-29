@@ -463,10 +463,17 @@
       const requiredIds = ['f-nom', 'f-tel', 'f-email', 'f-ville', 'f-type'];
 
       // L'erreur disparaît dès que l'utilisateur corrige un champ
-      requiredIds.forEach(id => {
+      requiredIds.concat('f-date').forEach(id => {
         const el = document.getElementById(id);
-        el.addEventListener('input', () => el.classList.remove('input-error'));
-        el.addEventListener('change', () => el.classList.remove('input-error'));
+        const clear = () => {
+          el.classList.remove('input-error');
+          el.removeAttribute('aria-invalid');
+          el.removeAttribute('aria-describedby');
+          document.getElementById(id + '-error')?.remove();
+          if (!quoteForm.querySelector('.input-error')) hideFieldsError();
+        };
+        el.addEventListener('input', clear);
+        el.addEventListener('change', clear);
       });
 
       quoteForm.addEventListener('submit', async function (e) {
@@ -523,6 +530,22 @@
           hideFieldsError();
         } else {
           showFieldsError(fieldsMessage);
+          const invalid = quoteForm.querySelectorAll('.input-error');
+          invalid.forEach(field => {
+            const id = field.id + '-error';
+            let hint = document.getElementById(id);
+            if (!hint) {
+              hint = document.createElement('p');
+              hint.className = 'text-sm text-cyber-coral mt-2';
+              hint.id = id;
+              field.after(hint);
+            }
+            hint.textContent = field.value.trim() ? fieldsMessage : 'Ce champ est obligatoire.';
+            field.setAttribute('aria-invalid', 'true');
+            field.setAttribute('aria-describedby', id);
+          });
+          invalid[0].focus({preventScroll: true});
+          invalid[0].scrollIntoView({block: 'center'});
         }
 
         // Photos facultatives : on n'empêche plus l'envoi sans photo
@@ -639,7 +662,9 @@
     // Pré-remplissage de la ville depuis les pages locales (ex. /devis/?ville=Créteil)
     function prefillFromUrl() {
       try {
-        const q = new URLSearchParams(location.search);
+        const estimate = typeof nnEstimate === 'string' ? nnEstimate : '';
+        const q = new URLSearchParams(estimate || location.search);
+        if (estimate) nnEstimate = '';
         const ville = (q.get('ville') || '').slice(0, 80);
         const field = document.getElementById('f-ville');
         if (ville && field && !field.value) field.value = ville;
@@ -664,7 +689,13 @@
         if (flexField && q.get('flex') === '1') flexField.checked = true;
         const note = (q.get('note') || '').slice(0, 400);
         const msg = document.getElementById('f-msg');
-        if (note && msg && !msg.value) msg.value = note;
+        if (note && msg && !msg.value) {
+          msg.value = note;
+          if (estimate) {
+            const intro = document.getElementById('quote-intro');
+            intro.textContent = 'Estimation reprise. Vérifiez les informations et complétez vos coordonnées.';
+          }
+        }
       } catch (e) { /* sans importance */ }
     }
 

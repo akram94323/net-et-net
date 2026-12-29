@@ -200,8 +200,24 @@
     const box = $('est-result'), empty = $('est-empty'), surdevis = $('est-surdevis'), cta = $('est-cta');
     const nuiBox = $('est-nui');
     box.hidden = true; surdevis.hidden = true; empty.hidden = true; nuiBox.hidden = true;
-    if (radio('service') === 'nui') empty.textContent = 'Choisissez le nuisible et votre logement : votre forfait s’affiche ici.';
-    else empty.textContent = 'Choisissez le type de lieu, indiquez la surface et le niveau d’encombrement : votre estimation s’affiche ici.';
+    const jump = $('est-jump');
+    const service = radio('service');
+    const anchor = service === 'nui' ? $('grp-nuisibles') :
+      (service === 'net' ? $('grp-surface').parentElement : $('grp-debarras').firstElementChild);
+    if (anchor.nextElementSibling !== jump) anchor.after(jump);
+    jump.hidden = !r;
+    if (r) {
+      const price = service === 'nui' ? r.prix : r.min;
+      const label = !price ? 'Sur devis' : service === 'nui' ? price.toLocaleString('fr-FR') + ' €' :
+        (r.min === r.max ? euros(r.min) : euros(r.min) + ' à ' + euros(r.max));
+      jump.textContent = label + (price ? ' TTC' : '') + ' · Voir le détail';
+    }
+    empty.textContent = service === 'nui' ? 'Choisissez le nuisible puis le logement si nécessaire.' :
+      !radio('type') ? 'Sélectionnez le type de lieu.' :
+      !($('e-surface').valueAsNumber >= 1 && $('e-surface').valueAsNumber <= 2000) ?
+        'Indiquez une surface comprise entre 1 et 2 000 m².' : 'Sélectionnez le niveau d’encombrement.';
+    cta.textContent = r ? 'Continuer vers mon devis gratuit' : 'Demander un devis sans estimation';
+    cta.removeAttribute('aria-disabled');
     if (r && r.service === 'nui') {
       nuiBox.hidden = false;
       $('est-nui-prix').textContent = r.prix ? r.prix.toLocaleString('fr-FR') + ' €' : 'Sur devis';
@@ -213,10 +229,10 @@
       const q = new URLSearchParams(); q.set('type', 'Traitement nuisibles');
       if (r.ville) q.set('ville', r.ville); if (r.date) q.set('date', r.date); if (r.flex) q.set('flex', '1');
       q.set('note', summaryText(r));
-      cta.setAttribute('href', '/devis/?' + q.toString()); cta.removeAttribute('aria-disabled');
+      cta.setAttribute('href', '/devis/#estimation=' + q.toString()); cta.removeAttribute('aria-disabled');
       return;
     }
-    if (!r) { empty.hidden = false; cta.setAttribute('aria-disabled', 'true'); cta.setAttribute('href', '/devis/'); return; }
+    if (!r) { empty.hidden = false; cta.setAttribute('href', '/devis/'); return; }
 
     if (r.surDevis && r.service === 'net' && !r.total) {
       surdevis.hidden = false;
@@ -236,13 +252,13 @@
     }
 
     const q = new URLSearchParams();
-    q.set('type', r.service === 'debarras' ? TYPE_FORM[r.type] : (r.service === 'deb_net' ? 'Débarras + Nettoyage' : (r.type === 'local' ? 'Nettoyage professionnel' : 'Nettoyage particulier')));
+    q.set('type', r.service === 'debarras' ? TYPE_FORM[r.type] : (r.service === 'deb_net' ? 'Débarras + Nettoyage' : (r.net === 'finbail' ? 'Nettoyage fin de bail' : r.net === 'travaux' ? 'Nettoyage après travaux' : r.type === 'local' ? 'Nettoyage professionnel' : 'Nettoyage particulier')));
     q.set('surface', String(r.surface));
     if (r.ville) q.set('ville', r.ville);
     if (r.date) q.set('date', r.date);
     if (r.flex) q.set('flex', '1');
     q.set('note', summaryText(r));
-    cta.setAttribute('href', '/devis/?' + q.toString());
+    cta.setAttribute('href', '/devis/#estimation=' + q.toString());
     cta.removeAttribute('aria-disabled');
   }
 

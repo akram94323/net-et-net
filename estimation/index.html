@@ -33,11 +33,25 @@
 
   <!-- Polices hébergées sur le site : aucune donnée envoyée à Google -->
   <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/fonts.css?v=20261127" />
 
   <link rel="stylesheet" href="/assets/style.css?v=20261208d" />
   <link rel="stylesheet" href="/assets/estimation.css?v=20261123" />
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://net-et-net.fr/"}, {"@type": "ListItem", "position": 2, "name": "Estimation en ligne", "item": "https://net-et-net.fr/estimation/"}]}</script>
+  <style>
+    main input, main select, main textarea, #est-details { scroll-margin-top: 110px; }
+    @media (max-width: 767px) {
+      .page-view.active { animation: none; }
+      #contenu .pt-36 { padding-top: 6.5rem; }
+      #contenu .mb-10 { margin-bottom: 1.25rem; }
+      #contenu input, #contenu select, #contenu textarea { font-size: 16px; }
+      #contenu .est-card { min-width: 0; padding: 1rem; }
+      #contenu .est-opt span { overflow-wrap: anywhere; padding-inline: .5rem; }
+      #est-form .est-opt span { height: 100%; }
+      #contenu .est-wrap { grid-template-columns: minmax(0,1fr); }
+    }
+  </style>
 </head>
 <body class="antialiased selection:bg-cyber-cyan selection:text-cyber-bg relative">
   <a href="#contenu" class="skip-link">Aller au contenu</a>
@@ -104,9 +118,8 @@
       <div class="pt-36 pb-24 px-4 sm:px-6">
         <div class="max-w-6xl mx-auto">
           <div class="text-center mb-10 scroll-node">
-            <span class="inline-block text-xs font-bold uppercase tracking-[0.25em] text-cyber-cyan bg-cyber-cyan/10 border border-cyber-cyan/25 px-4 py-1.5 rounded-full mb-4">Estimation indicative</span>
-            <h1 class="font-display text-3xl sm:text-5xl font-bold text-white mb-3">Estimez le prix de votre débarras</h1>
-            <p class="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto">Répondez à quelques questions pour obtenir une fourchette de prix en 1 minute. Ce n’est pas un devis : il est donné sous réserve de validation.</p>
+            <h1 class="font-display text-3xl sm:text-5xl font-bold text-white mb-3">Estimez votre prestation</h1>
+            <p class="text-slate-300">Choisissez une prestation pour obtenir un prix indicatif, sans coordonnées.</p>
           </div>
 
           <div class="est-wrap">
@@ -125,6 +138,7 @@
                 <div><label class="est-label" for="e-ville">Ville / code postal <span class="est-hint">(facultatif)</span></label><input id="e-ville" type="text" autocomplete="postal-code" placeholder="94270 Le Kremlin-Bicêtre" class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm" /></div>
               </div>
 
+              <a id="est-jump" hidden href="#est-details" class="text-cyber-cyan underline block mb-4"></a>
               <div id="grp-debarras">
                 <fieldset class="est-fieldset"><legend class="est-legend">Niveau d’encombrement</legend><div class="est-grid"><label class="est-opt"><input type="radio" name="niveau" value="leger" /><span>Peu encombré<small>Quelques meubles, pièces presque vides</small></span></label><label class="est-opt"><input type="radio" name="niveau" value="moyen" /><span>Moyennement encombré<small>Logement meublé normalement</small></span></label><label class="est-opt"><input type="radio" name="niveau" value="charge" /><span>Chargé<small>Beaucoup d’objets, cartons, stockage</small></span></label><label class="est-opt"><input type="radio" name="niveau" value="tres_charge" /><span>Très chargé<small>Pièces pleines, jusqu’au plafond</small></span></label></div></fieldset>
 
@@ -154,7 +168,7 @@
               </div>
             </form>
 
-            <aside class="est-card est-sticky" aria-live="polite" aria-label="Résultat de l'estimation">
+            <aside id="est-details" tabindex="-1" class="est-card est-sticky" aria-live="polite" aria-label="Résultat de l'estimation">
               <div id="est-empty" class="est-empty">Choisissez le type de lieu, indiquez la surface et le niveau d’encombrement : votre estimation s’affiche ici.</div>
               <div id="est-nui" class="est-result-box" hidden><span class="est-badge">Forfait</span><div id="est-nui-prix" class="est-range"></div><p class="est-sub">Prix TTC</p><ul id="est-nui-lines" class="est-lines"></ul><p class="est-note"><strong class="text-white">Forfait TTC.</strong> Traitement par un applicateur certifié Certibiocide, attestation à chaque passage, aucun frais de déplacement. Le forfait est confirmé par un devis écrit avant l’intervention.</p></div>
               <div id="est-result" class="est-result-box" hidden>
@@ -168,7 +182,7 @@
               </div>
               <div id="est-surdevis" class="est-result-box" hidden><span class="est-badge">Sur devis</span><div class="est-range" style="font-size:1.35rem">Nettoyage régulier</div><p class="est-sub" style="margin-top:.6rem">Le prix dépend de la fréquence, de la surface et des horaires. Demandez votre devis gratuit : réponse sous 24 h.</p></div>
               <a id="est-cta" href="/devis/" class="est-cta btn-neon-coral">Recevoir mon devis précis et gratuit</a>
-              <p class="est-sub" style="text-align:center">Vos réponses restent dans votre navigateur : rien n’est envoyé tant que vous ne demandez pas un devis. <a href="/confidentialite/" class="text-cyber-cyan hover:underline">En savoir plus</a></p>
+              <p class="est-sub" style="text-align:center">Vos réponses préremplissent le formulaire. Vous pourrez les modifier avant l’envoi. <a href="/confidentialite/" class="text-cyber-cyan hover:underline">En savoir plus</a></p>
             </aside>
           </div>
 
@@ -275,7 +289,7 @@
     <svg class="ic text-sm" aria-hidden="true" focusable="false"><use href="#i-arrow-up"/></svg>
   </button>
 
-  <script src="/assets/app.js?v=20261216" defer></script>
-  <script src="/assets/estimation.js?v=20261216" defer></script>
+  <script src="/assets/app.js?v=20261229" defer></script>
+  <script src="/assets/estimation.js?v=20261229" defer></script>
 </body>
 </html>

@@ -3,6 +3,14 @@
 <head>
   <script>try{if(localStorage.getItem("nnTheme")==="jour")document.documentElement.classList.add("jour")}catch(e){}</script>
   <meta charset="UTF-8" />
+  <script>
+    // Récupérer le résumé avant les scripts de mesure. Le fragment ne part pas au serveur.
+    let nnEstimate = '';
+    if (location.hash.startsWith('#estimation=')) {
+      nnEstimate = location.hash.slice('#estimation='.length);
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }
+  </script>
   <!-- Consentement cookies : aucun appel à Google avant l'accord du visiteur -->
   <link rel="stylesheet" href="/assets/consent.css?v=20261119" />
   <script src="/assets/consent.js?v=20261119" defer></script>
@@ -33,10 +41,24 @@
 
   <!-- Polices hébergées sur le site : aucune donnée envoyée à Google -->
   <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/fonts.css?v=20261127" />
 
   <link rel="stylesheet" href="/assets/style.css?v=20261208d" />
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://net-et-net.fr/"}, {"@type": "ListItem", "position": 2, "name": "Devis gratuit"}]}</script>
+  <style>
+    #quote-form .nn-profil { margin-bottom: 1.25rem; }
+    main input, main select, main textarea, #est-details { scroll-margin-top: 110px; }
+    @media (max-width: 767px) {
+      .page-view.active { animation: none; }
+      #contenu .pt-36 { padding-top: 6.5rem; }
+      #contenu .mb-10 { margin-bottom: 1.25rem; }
+      #contenu input, #contenu select, #contenu textarea { font-size: 16px; }
+      #contenu .nn-reassure, #contenu .nn-reassure-sub { display: none; }
+      #quote-form { padding-right: 4px; }
+      #quote-form .nn-profil span { padding-inline: .8rem; }
+    }
+  </style>
 </head>
 <body class="antialiased selection:bg-cyber-cyan selection:text-cyber-bg relative">
   <a href="#contenu" class="skip-link">Aller au contenu</a>
@@ -102,12 +124,9 @@
       <div class="pt-36 pb-24 px-4 sm:px-6">
         <div class="max-w-3xl mx-auto">
           <div class="text-center mb-10 scroll-node">
-            <span class="inline-block text-xs font-bold uppercase tracking-[0.25em] text-cyber-cyan bg-cyber-cyan/10 border border-cyber-cyan/25 px-4 py-1.5 rounded-full mb-4">
-              Devis Gratuit sous 24h
-            </span>
-            <h1 class="font-display text-3xl sm:text-5xl font-bold text-white mb-3">Demandez votre devis gratuit</h1>
-            <p class="text-slate-400 text-base sm:text-lg">Joignez si possible des photos de l'espace concerné pour un devis plus précis. Réponse sous 24h.</p>
-            <p class="mt-3 text-sm text-slate-400">Pas encore sûr ? <a href="/estimation/" class="text-cyber-cyan hover:underline">Obtenez d'abord une estimation indicative en 1 minute</a>.</p>
+            <h1 class="font-display text-3xl sm:text-5xl font-bold text-white mb-3">Votre devis gratuit</h1>
+            <p class="text-slate-300">Réponse sous 24 h. Les photos sont facultatives.</p>
+            <p id="quote-intro" class="mt-3 text-sm text-slate-300">Besoin d’un prix indicatif ? <a href="/estimation/" class="text-cyber-cyan underline">Estimer mon projet</a></p>
             <div class="nn-reassure">
               <span><b>1</b> Vous décrivez votre besoin</span>
               <span><b>2</b> Devis gratuit sous 24&nbsp;h</span>
@@ -133,13 +152,13 @@
                     <label for="f-nom" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
                       Nom complet <span class="text-cyber-coral">*</span>
                     </label>
-                    <input type="text" id="f-nom" autocomplete="name" placeholder="Votre nom" class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm" />
+                    <input type="text" id="f-nom" required autocomplete="name" placeholder="Votre nom" class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm" />
                   </div>
                   <div>
                     <label for="f-tel" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
                       Téléphone <span class="text-cyber-coral">*</span>
                     </label>
-                    <input type="tel" id="f-tel" autocomplete="tel" placeholder="06 12 34 56 78" class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm" />
+                    <input type="tel" id="f-tel" required autocomplete="tel" placeholder="06 12 34 56 78" class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm" />
                   </div>
                 </div>
 
@@ -148,13 +167,13 @@
                     <label for="f-email" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
                       Email <span class="text-cyber-coral">*</span>
                     </label>
-                    <input type="email" id="f-email" autocomplete="email" placeholder="votre@email.fr" class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm" />
+                    <input type="email" id="f-email" required autocomplete="email" placeholder="votre@email.fr" class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm" />
                   </div>
                   <div>
                     <label for="f-ville" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
                       Ville / Code postal <span class="text-cyber-coral">*</span>
                     </label>
-                    <input type="text" id="f-ville" autocomplete="postal-code" placeholder="75011 Paris" class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm" />
+                    <input type="text" id="f-ville" required autocomplete="postal-code" placeholder="75011 Paris" class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm" />
                   </div>
                 </div>
 
@@ -163,7 +182,7 @@
                     <label for="f-type" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
                       Type de prestation <span class="text-cyber-coral">*</span>
                     </label>
-                    <select id="f-type" class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm">
+                    <select id="f-type" required class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm">
                       <option value="">-- Sélectionnez --</option>
                       <option>Débarras maison</option>
                       <option>Débarras appartement</option>
@@ -246,7 +265,7 @@
                   <input type="text" id="f-company" name="company_site" tabindex="-1" autocomplete="off" />
                 </div>
 
-                <p id="err-fields" class="hidden text-xs text-cyber-coral flex items-center gap-1.5">
+                <p id="err-fields" role="alert" class="hidden text-xs text-cyber-coral flex items-center gap-1.5">
                   <svg class="ic " aria-hidden="true" focusable="false"><use href="#i-exclamation-circle"/></svg> <span id="err-fields-text">Veuillez remplir tous les champs obligatoires marqués d'un astérisque (*).</span>
                 </p>
 
@@ -384,6 +403,6 @@
     <svg class="ic text-sm" aria-hidden="true" focusable="false"><use href="#i-arrow-up"/></svg>
   </button>
 
-  <script src="/assets/app.js?v=20261228" defer></script>
+  <script src="/assets/app.js?v=20261229" defer></script>
 </body>
 </html>

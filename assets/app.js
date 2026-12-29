@@ -600,7 +600,11 @@
             if (payload.elapsed >= 2500) {
               document.dispatchEvent(new Event('nn-devis-accepte-serveur'));
               const choix = (Array.isArray(window.dataLayer) ? window.dataLayer : []).slice().reverse().find(x => x && x.event === 'cookie_consent_update');
-              if (choix && choix.consent_analytics === true) window.dataLayer.push({event:'generate_lead'});
+              if (choix && choix.consent_analytics === true) {
+                // Le conteneur charge GA4 mais ne relaie pas les événements personnalisés.
+                const gtag = function () { window.dataLayer.push(arguments); };
+                gtag('event', 'generate_lead', {send_to: 'G-N95HZH51LL'});
+              }
             }
           } else {
             throw new Error((result && result.error) || 'SERVER');

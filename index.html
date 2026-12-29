@@ -33,11 +33,40 @@
 
   <!-- Polices hébergées sur le site : aucune donnée envoyée à Google -->
   <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/fonts.css?v=20261127" />
 
   <link rel="stylesheet" href="/assets/style.css?v=20261208d" />
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "@id": "https://net-et-net.fr/#entreprise", "name": "Net & Net", "url": "https://net-et-net.fr/", "description": "Débarras et nettoyage pour particuliers et professionnels à Paris, en Île-de-France et dans les départements voisins. Devis gratuit sous 24 h.", "image": "https://net-et-net.fr/assets/og-image.png?v=3", "logo": "https://net-et-net.fr/assets/apple-touch-icon.png?v=3", "telephone": "+33972211149", "email": "contact@net-et-net.fr", "address": {"@type": "PostalAddress", "streetAddress": "13 avenue du Docteur Antoine Lacroix", "postalCode": "94270", "addressLocality": "Le Kremlin-Bicêtre", "addressCountry": "FR"}, "areaServed": [{"@type": "AdministrativeArea", "name": "Paris"}, {"@type": "AdministrativeArea", "name": "Hauts-de-Seine"}, {"@type": "AdministrativeArea", "name": "Seine-Saint-Denis"}, {"@type": "AdministrativeArea", "name": "Val-de-Marne"}, {"@type": "AdministrativeArea", "name": "Seine-et-Marne"}, {"@type": "AdministrativeArea", "name": "Yvelines"}, {"@type": "AdministrativeArea", "name": "Essonne"}, {"@type": "AdministrativeArea", "name": "Val-d'Oise"}, {"@type": "AdministrativeArea", "name": "Oise"}, {"@type": "AdministrativeArea", "name": "Aisne"}, {"@type": "AdministrativeArea", "name": "Marne"}, {"@type": "AdministrativeArea", "name": "Aube"}, {"@type": "AdministrativeArea", "name": "Yonne"}, {"@type": "AdministrativeArea", "name": "Loiret"}, {"@type": "AdministrativeArea", "name": "Eure-et-Loir"}, {"@type": "AdministrativeArea", "name": "Eure"}], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "08:00", "closes": "20:00"}], "sameAs": ["https://www.facebook.com/netetnet.fr", "https://www.instagram.com/net_et_net/", "https://www.tiktok.com/@netetnet", "https://x.com/NetetNetFrance"], "identifier": {"@type": "PropertyValue", "propertyID": "SIRET", "value": "90980630900029"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Combien coûte un débarras ?", "acceptedAnswer": {"@type": "Answer", "text": "Le débarras démarre à 35 € TTC le m³ (peu encombré) et va jusqu’à 50 € le m³ (très chargé), avec un minimum d’intervention de 300 € TTC. Le volume est estimé à partir de vos photos ou d’une visite, puis ajusté selon l’accès (étage avec ou sans ascenseur, distance du camion) et l’état du bien. Notre estimateur en ligne vous donne un ordre de prix immédiat, et le devis ferme est gratuit."}}, {"@type": "Question", "name": "Sous quel délai recevez-vous mon devis ?", "acceptedAnswer": {"@type": "Answer", "text": "Sous 24 h. Indiquez la commune, le type de bien et joignez quelques photos : nous vous envoyons un devis clair, gratuit et sans engagement."}}, {"@type": "Question", "name": "Dois-je être présent pendant l’intervention ?", "acceptedAnswer": {"@type": "Answer", "text": "Ce n’est pas obligatoire. Vous pouvez nous confier les clés : nous réalisons le débarras et le nettoyage, puis vous envoyons les photos du résultat."}}, {"@type": "Question", "name": "Que deviennent les meubles et les objets ?", "acceptedAnswer": {"@type": "Answer", "text": "Tout est trié sur place. Ce qui est en bon état est donné ou revendu, le reste part vers les filières de recyclage adaptées, et seulement en dernier recours en déchetterie. Les papiers et objets à conserver sont mis de côté."}}, {"@type": "Question", "name": "Êtes-vous assurés ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui, notre activité est couverte par une assurance responsabilité civile professionnelle souscrite auprès d’Allianz."}}, {"@type": "Question", "name": "Où intervenez-vous ?", "acceptedAnswer": {"@type": "Answer", "text": "À Paris, dans toute l’Île-de-France (75, 77, 78, 91, 92, 93, 94, 95) et dans les départements voisins : Oise, Aisne, Marne, Aube, Yonne, Loiret, Eure-et-Loir et Eure. Indiquez la commune dans votre demande, nous vous confirmons la date avec le devis."}}, {"@type": "Question", "name": "Travaillez-vous avec les professionnels ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui : notaires, agences immobilières, syndics, commissaires de justice, bailleurs, EHPAD et entreprises. Un seul interlocuteur, un devis sous 24 h et un bon de fin d’intervention avec photos."}}]}</script>
+  <style>
+    @media (max-width: 767px) {
+      .page-view.active { animation: none; }
+      .nn-intro { display: flex; flex-direction: column; align-items: center; padding-inline: 16px; }
+      .nn-intro > div:first-child { margin-bottom: 16px; padding: 6px 12px; }
+      .nn-intro h1 { font-size: clamp(26px, 8vw, 36px); margin-bottom: 16px; text-wrap: balance; }
+      .nn-intro .nn-devis { width: 100%; }
+      .nn-intro .nn-devis a { padding-inline: 12px; }
+      .nn-intro .nn-hero-prix { margin: 12px 0 20px; }
+      .nn-intro > p:not(.nn-hero-prix) { order: 1; margin-bottom: 20px; }
+      .nn-intro .nn-badges { order: 2; margin-bottom: 0; }
+    }
+    @media (max-width: 767px) and (max-height: 680px) {
+      .nn-intro > div:first-child { display: none; }
+      .nn-hero { padding-top: 84px; }
+      .nn-intro h1 { font-size: clamp(22px, 7vw, 30px); margin-bottom: 8px; }
+      .nn-intro .nn-devis a { padding-block: 10px; }
+    }
+    @media (min-width: 1024px) {
+      #nn-cookie { left: auto; right: 20px; width: min(40vw,480px); }
+    }
+    @media (min-width: 320px) and (max-width: 560px) {
+      #nn-cookie { font-size: 13px; line-height: 1.4; }
+      #nn-cookie .nn-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      #nn-cookie .nn-actions button { padding-inline: 4px; }
+      #nn-cookie [data-nn="custom"] { grid-row: 2; grid-column: 1 / -1; }
+    }
+  </style>
 </head>
 <body class="antialiased selection:bg-cyber-cyan selection:text-cyber-bg relative">
   <a href="#contenu" class="skip-link">Aller au contenu</a>
@@ -101,11 +130,11 @@
   <main id="contenu" class="relative z-10">
     <section class="page-view active">
       <!-- HERO SECTION -->
-      <div class="relative min-h-screen flex items-center pt-28 pb-20 px-4 sm:px-6 overflow-hidden">
+      <div class="nn-hero relative min-h-screen flex items-center pt-28 pb-20 px-4 sm:px-6 overflow-hidden">
         <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
           
           <!-- Colonne Texte -->
-          <div class="lg:col-span-7 text-center lg:text-left">
+          <div class="nn-intro lg:col-span-7 text-center lg:text-left">
             <div class="scroll-node in-view inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-cyber-cyan/10 border border-cyber-cyan/30 text-cyber-cyan text-xs sm:text-sm font-semibold tracking-wide mb-7 shadow-[0_0_25px_rgba(0,245,212,0.15)]">
               <span class="w-2 h-2 rounded-full bg-cyber-cyan animate-ping"></span>
               <span>Devis gratuit sous 24h • Île-de-France &amp; alentours</span>
@@ -121,7 +150,7 @@
             </p>
 
             <!-- Badges interactifs -->
-            <div class="scroll-node in-view flex flex-wrap justify-center lg:justify-start gap-2.5 mb-10">
+            <div class="nn-badges scroll-node in-view flex flex-wrap justify-center lg:justify-start gap-2.5 mb-10">
               <div class="px-3.5 py-2 rounded-xl glass-panel text-xs sm:text-sm text-slate-200 flex items-center gap-2 hover:border-cyber-cyan/40 transition-colors">
                 <svg class="ic text-cyber-cyan" aria-hidden="true" focusable="false"><use href="#i-check-circle"/></svg> Devis sous 24h
               </div>
@@ -137,7 +166,7 @@
             </div>
 
             <!-- Boutons d'action -->
-            <div class="scroll-node in-view flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+            <div class="nn-devis scroll-node in-view flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
               <a href="/devis/" class="w-full sm:w-auto btn-neon-coral text-white font-semibold px-8 py-4 rounded-full text-base flex items-center justify-center gap-3">
                 <svg class="ic " aria-hidden="true" focusable="false"><use href="#i-file-alt"/></svg>
                 <span>Demander un devis</span>

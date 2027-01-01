@@ -351,7 +351,9 @@
       document.getElementById('info-photos').classList.add('hidden');
     }
 
-    const QUOTE_ENDPOINT = "https://devis.net-et-net.fr/envoyer";
+    // ===== Envoi du formulaire : serveur Net & Net (app.net-et-net.fr) =====
+    // Les demandes arrivent sur le serveur Net & Net ; s'il ne répond pas, le client est invité à appeler.
+    const QUOTE_ENDPOINT = 'https://app.net-et-net.fr/api/public/demande';
     const formStartedAt = Date.now();
     const quoteForm = document.getElementById('quote-form');
     let isSending = false;
@@ -479,7 +481,12 @@
         if (isSending) return;
         hideSubmitError();
 
-        if (document.getElementById("f-company")?.value.trim()) { showSubmitError(submitErrorMessage("INVALID")); return; }
+        // Anti-spam : champ piège rempli => on simule un succès (le robot ne le saura pas)
+        const trap = document.getElementById('f-company');
+        if (trap && trap.value.trim() !== '') {
+          showQuoteSuccess();
+          return;
+        }
 
         // --- Validation ---
         let isValid = true;
@@ -604,16 +611,17 @@
           try {
             const response = await envoyer(QUOTE_ENDPOINT);
             result = await response.json();          // réponse du serveur (succès ou erreur à afficher)
-            if (!response.ok && result?.success) result = null;
+            if (!result || (!result.success && response.status >= 500)) result = null;
           } catch (e) {
             if (controller.signal.aborted) throw e;
             result = null;                           // serveur injoignable
           }
           if (!result) throw new Error('SERVER');
 
-          if (result && result.success === true) {
+          if (result && result.success) {
             showQuoteSuccess();
             if (payload.elapsed >= 2500) {
+              document.dispatchEvent(new Event('nn-devis-accepte-serveur'));
               const choix = (Array.isArray(window.dataLayer) ? window.dataLayer : []).slice().reverse().find(x => x && x.event === 'cookie_consent_update');
               if (choix && choix.consent_analytics === true) {
                 // Le conteneur charge GA4 mais ne relaie pas les événements personnalisés.
@@ -739,4 +747,40 @@
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+/* Mesure d'audience maison, sans cookie ni stockage dans le navigateur (16/12/2026).
+   Envoie seulement : la page vue, le site d'origine, et les clics « Appeler », WhatsApp, e-mail ou formulaire de devis.
+   Aucune donnée saisie n'est envoyée. L'adresse IP n'est pas enregistrée (voir /confidentialite/). */
+(function () {
+  'use strict';
+  var URL_M = 'https://app.net-et-net.fr/api/public/mesure';
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-mesure-off]');
+    if (!b) return;
+    try { localStorage.setItem('nn_mesure_off', '1'); } catch (x) {}
+    b.textContent = 'c’est fait : vous n’êtes plus compté sur cet appareil';
+  });
+  var refus = false;
+  try { refus = localStorage.getItem('nn_mesure_off') === '1'; } catch (e) {}
+  if (refus || navigator.doNotTrack === '1' || window.doNotTrack === '1' || !navigator.sendBeacon) return;
+  function envoi(o) {
+    o.p = location.pathname;
+    try { navigator.sendBeacon(URL_M, new Blob([JSON.stringify(o)], { type: 'text/plain' })); } catch (e) {}
+  }
+  var ref = '';
+  try { if (document.referrer && new URL(document.referrer).hostname !== location.hostname) ref = new URL(document.referrer).hostname; } catch (e) {}
+  var utm = (location.search.match(/[?&]utm_source=([^&]+)/) || [])[1] || '';
+  envoi({ t: 'v', r: ref, u: decodeURIComponent(utm) });
+  setInterval(function () { if (document.visibilityState === 'visible') envoi({ t: 'h' }); }, 15000);
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    var h = a.getAttribute('href') || '';
+    var k = /^tel:/.test(h) ? 'tel' : /wa\.me|whatsapp/.test(h) ? 'wa' : /^mailto:/.test(h) ? 'mail' : null;
+    if (k) envoi({ t: 'a', a: k });
+  }, true);
+  document.addEventListener('nn-devis-accepte-serveur', function () {
+    envoi({ t: 'a', a: 'form' });
+  });
 })();

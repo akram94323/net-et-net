@@ -275,182 +275,13 @@
       });
     });
 
-    // 10. Upload & Prévisualisation de photos + Validation du formulaire de devis
-    const MAX_PHOTOS = 8;
-    let uploadedPhotos = []; // { file, url }
-    const fileInput = document.getElementById('f-photos');
-    const previewsContainer = document.getElementById('photo-previews');
-    const dropZone = document.getElementById('drop-zone');
-
-    function addFiles(fileList) {
-      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
-      let skipped = 0;
-
-      files.forEach(file => {
-        if (uploadedPhotos.length >= MAX_PHOTOS) {
-          skipped++;
-          return;
-        }
-        uploadedPhotos.push({ file: file, url: URL.createObjectURL(file) });
-      });
-
-      renderPhotoPreviews();
-      document.getElementById('info-photos').classList.toggle('hidden', skipped === 0);
-      if (uploadedPhotos.length > 0) {
-        document.getElementById('err-photos').classList.add('hidden');
-      }
-    }
-
-    if (dropZone) {
-      ['dragenter', 'dragover'].forEach(evt => {
-        dropZone.addEventListener(evt, e => {
-          e.preventDefault();
-          dropZone.classList.add('border-cyber-cyan', 'bg-cyber-cyan/10');
-        });
-      });
-      dropZone.addEventListener('dragleave', e => {
-        e.preventDefault();
-        dropZone.classList.remove('border-cyber-cyan', 'bg-cyber-cyan/10');
-      });
-      // Correctif : on récupère réellement les fichiers déposés
-      dropZone.addEventListener('drop', e => {
-        e.preventDefault();
-        dropZone.classList.remove('border-cyber-cyan', 'bg-cyber-cyan/10');
-        if (e.dataTransfer && e.dataTransfer.files) {
-          addFiles(e.dataTransfer.files);
-        }
-      });
-    }
-
-    if (fileInput) {
-      fileInput.addEventListener('change', function () {
-        addFiles(this.files);
-        this.value = '';
-      });
-    }
-
-    function renderPhotoPreviews() {
-      previewsContainer.innerHTML = '';
-      uploadedPhotos.forEach((photo, index) => {
-        const item = document.createElement('div');
-        item.className = 'relative w-20 h-20 rounded-xl overflow-hidden border border-cyber-cyan/30 group shadow-lg';
-        item.innerHTML = `
-          <img src="${photo.url}" alt="Aperçu ${index + 1}" class="w-full h-full object-cover" />
-          <button type="button" onclick="removePhoto(${index})" aria-label="Supprimer la photo ${index + 1}" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-cyber-coral text-white text-[10px] flex items-center justify-center shadow hover:scale-110 transition-transform">
-            <svg class="ic " aria-hidden="true" focusable="false"><use href="#i-times"/></svg>
-          </button>
-        `;
-        previewsContainer.appendChild(item);
-      });
-    }
-
-    function removePhoto(index) {
-      const removed = uploadedPhotos.splice(index, 1)[0];
-      if (removed) URL.revokeObjectURL(removed.url);
-      renderPhotoPreviews();
-      document.getElementById('info-photos').classList.add('hidden');
-    }
-
-    // ===== Envoi du formulaire : serveur Net & Net (app.net-et-net.fr) =====
-    // Les demandes arrivent sur le serveur Net & Net ; s'il ne répond pas, le client est invité à appeler.
-    const QUOTE_ENDPOINT = 'https://app.net-et-net.fr/api/public/demande';
-    const formStartedAt = Date.now();
     const quoteForm = document.getElementById('quote-form');
-    let isSending = false;
-
-    function endpointReady() {
-      return /^https:\/\//.test(QUOTE_ENDPOINT);
-    }
-
-    // Réduit une photo (JPEG, côté max limité) pour un envoi rapide et léger
-    function compressImage(file, maxSide, quality) {
-      return new Promise((resolve, reject) => {
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-          const w = Math.max(1, Math.round(img.width * scale));
-          const h = Math.max(1, Math.round(img.height * scale));
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, w, h);
-          ctx.drawImage(img, 0, 0, w, h);
-          URL.revokeObjectURL(url);
-          canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PHOTO_FORMAT')), 'image/jpeg', quality);
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(url);
-          reject(new Error('PHOTO_FORMAT'));
-        };
-        img.src = url;
-      });
-    }
-
-    function blobToBase64(blob) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result).split(',')[1]);
-        reader.onerror = () => reject(new Error('PHOTO_READ'));
-        reader.readAsDataURL(blob);
-      });
-    }
-
-    // Compresse toutes les photos ; si le total reste trop lourd, on réessaie en plus petit
-    async function buildPhotoPayload() {
-      const presets = [[1600, 0.75], [1280, 0.65], [1000, 0.55]];
-      const LIMIT = 9 * 1024 * 1024; // 9 Mo au total
-      for (let p = 0; p < presets.length; p++) {
-        const result = [];
-        let total = 0;
-        for (let i = 0; i < uploadedPhotos.length; i++) {
-          const blob = await compressImage(uploadedPhotos[i].file, presets[p][0], presets[p][1]);
-          total += blob.size;
-          result.push({ name: 'photo-' + (i + 1) + '.jpg', type: 'image/jpeg', data: await blobToBase64(blob) });
-        }
-        if (total <= LIMIT) return result;
-      }
-      throw new Error('PHOTOS_TOO_LARGE');
-    }
-
     function showFieldsError(message) {
       document.getElementById('err-fields-text').textContent = message;
       document.getElementById('err-fields').classList.remove('hidden');
     }
     function hideFieldsError() {
       document.getElementById('err-fields').classList.add('hidden');
-    }
-    function showSubmitError(html) {
-      document.getElementById('err-submit-text').innerHTML = html;
-      document.getElementById('err-submit').classList.remove('hidden');
-    }
-    function hideSubmitError() {
-      document.getElementById('err-submit').classList.add('hidden');
-    }
-
-    const CONTACT_FALLBACK = `contactez-nous au <a href="tel:+33972211149" class="underline font-semibold">09 72 21 11 49</a> ou sur <a href="https://wa.me/33758695823?text=${encodeURIComponent("Bonjour Net & Net, je souhaite un devis gratuit.")}" target="_blank" rel="noopener" class="underline font-semibold">WhatsApp</a>`;
-
-    function submitErrorMessage(code) {
-      switch (code) {
-        case 'PHOTO_FORMAT':
-          return "Une photo n'a pas pu être lue (format non pris en charge). Utilisez des photos JPG ou PNG, ou " + CONTACT_FALLBACK + '.';
-        case 'PHOTOS_TOO_LARGE':
-          return 'Vos photos sont trop volumineuses. Essayez avec moins de photos, ou ' + CONTACT_FALLBACK + '.';
-        case 'RATE_LIMIT':
-          return 'Beaucoup de demandes en ce moment. Réessayez dans quelques minutes, ou ' + CONTACT_FALLBACK + '.';
-        case 'INVALID':
-          return 'Certaines informations semblent invalides. Vérifiez le formulaire, ou ' + CONTACT_FALLBACK + '.';
-        default:
-          return "L'envoi a échoué. Vérifiez votre connexion et réessayez, ou " + CONTACT_FALLBACK + '.';
-      }
-    }
-
-    function showQuoteSuccess() {
-      document.getElementById('form-fields-wrapper').classList.add('hidden');
-      document.getElementById('form-success').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     if (quoteForm) {
@@ -476,18 +307,21 @@
         el.addEventListener('change', clear);
       });
 
-      quoteForm.addEventListener('submit', async function (e) {
-        e.preventDefault();
-        if (isSending) return;
-        hideSubmitError();
-
-        // Anti-spam : champ piège rempli => on simule un succès (le robot ne le saura pas)
-        const trap = document.getElementById('f-company');
-        if (trap && trap.value.trim() !== '') {
-          showQuoteSuccess();
-          return;
+      const draft = document.getElementById('draft');
+      const panel = document.getElementById('mail-panel');
+      quoteForm.addEventListener('input', () => panel.hidden = true);
+      document.getElementById('copy-mail').onclick = async function () {
+        draft.focus();
+        draft.select();
+        try {
+          await navigator.clipboard.writeText(draft.value);
+          this.textContent = 'Texte copié';
+        } catch {
+          this.textContent = 'Copiez le texte sélectionné';
         }
-
+      };
+      quoteForm.addEventListener('submit', function (e) {
+        e.preventDefault();
         // --- Validation ---
         let isValid = true;
         let fieldsMessage = "Veuillez remplir tous les champs obligatoires marqués d'un astérisque (*).";
@@ -548,116 +382,35 @@
           invalid[0].scrollIntoView({block: 'center'});
         }
 
-        // Photos facultatives : on n'empêche plus l'envoi sans photo
-        document.getElementById('err-photos').classList.add('hidden');
-
         if (!isValid) return;
-
-        // Tant que l'URL du script n'est pas renseignée, on n'affiche JAMAIS un faux succès
-        if (!endpointReady()) {
-          showSubmitError("Le formulaire n'est pas encore activé. Merci de " + CONTACT_FALLBACK + '.');
+        const field = id => document.getElementById('f-' + id).value.trim();
+        const profile = quoteForm.elements.profil.value;
+        const date = field('date').split('-').reverse().join('/');
+        const lines = [
+          'Bonjour,', '', 'Je souhaite un devis pour la prestation suivante.',
+          'Prestation : ' + field('type'), 'Ville : ' + field('ville'),
+          field('surf') && 'Surface : ' + field('surf') + ' m²',
+          date && 'Date souhaitée : ' + date,
+          document.getElementById('f-flex').checked && 'Date flexible',
+          field('msg') && '\n' + field('msg'), '\n' + profile,
+          profile === 'Professionnel' && field('societe'),
+          field('nom'), field('tel'), field('email')
+        ];
+        draft.value = lines.filter(Boolean).join('\n');
+        document.getElementById('copy-mail').textContent = 'Copier le texte';
+        panel.hidden = false;
+        panel.scrollIntoView({block: 'nearest'});
+        const link = 'mailto:contact@net-et-net.fr?subject=Demande%20de%20devis&body=' +
+          encodeURIComponent(draft.value.replace(/\n/g, '\r\n'));
+        const help = document.getElementById('mail-help');
+        if (link.length > 1900) {
+          help.textContent = 'Votre message est long. Copiez le texte complet et envoyez-le à';
           return;
         }
-
-        // --- Envoi ---
-        const submitBtn = quoteForm.querySelector('button[type="submit"]');
-        const originalBtn = submitBtn.innerHTML;
-        isSending = true;
-        submitBtn.disabled = true;
-        submitBtn.classList.add('opacity-70', 'cursor-wait');
-        submitBtn.innerHTML = '<svg class="ic animate-spin" aria-hidden="true" focusable="false"><use href="#i-spinner"/></svg><span>Envoi en cours…</span>';
-
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 90000);
-
-        try {
-          const photos = await buildPhotoPayload();
-          const payload = {
-            nom: document.getElementById('f-nom').value.trim(),
-            tel: document.getElementById('f-tel').value.trim(),
-            email: document.getElementById('f-email').value.trim(),
-            ville: document.getElementById('f-ville').value.trim(),
-            prestation: document.getElementById('f-type').value,
-            surface: document.getElementById('f-surf').value.trim(),
-            message: (function () {
-              // La date est ajoutée au message : aucun changement nécessaire côté Apps Script
-              let m = document.getElementById('f-msg').value.trim();
-              const pr = document.querySelector('input[name="profil"]:checked');
-              const so = document.getElementById('f-societe');
-              if (pr && pr.value === 'Professionnel') {
-                m = ('Profil : Professionnel' + (so && so.value.trim() ? ' — ' + so.value.trim() : '') + (m ? '\n\n' + m : '')).trim();
-              }
-              const dv = document.getElementById('f-date');
-              const fx = document.getElementById('f-flex');
-              let line = '';
-              if (dv && dv.value) { const x = dv.value.split('-'); line = 'Date souhaitée : ' + x[2] + '/' + x[1] + '/' + x[0] + (fx && fx.checked ? ' (flexible)' : ''); }
-              else if (fx && fx.checked) { line = 'Date : flexible'; }
-              return (m + (line ? '\n\n' + line : '')).trim();
-            })(),
-            company: '',
-            elapsed: Date.now() - formStartedAt,
-            photos: photos
-          };
-
-          // text/plain évite la requête "preflight" (aucune vérification préalable du navigateur)
-          const body = JSON.stringify(payload);
-          const envoyer = (url) => fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: body,
-            signal: controller.signal
-          });
-          let result = null;
-          try {
-            const response = await envoyer(QUOTE_ENDPOINT);
-            result = await response.json();          // réponse du serveur (succès ou erreur à afficher)
-            if (!result || (!result.success && response.status >= 500)) result = null;
-          } catch (e) {
-            if (controller.signal.aborted) throw e;
-            result = null;                           // serveur injoignable
-          }
-          if (!result) throw new Error('SERVER');
-
-          if (result && result.success) {
-            showQuoteSuccess();
-            if (payload.elapsed >= 2500) {
-              document.dispatchEvent(new Event('nn-devis-accepte-serveur'));
-              const choix = (Array.isArray(window.dataLayer) ? window.dataLayer : []).slice().reverse().find(x => x && x.event === 'cookie_consent_update');
-              if (choix && choix.consent_analytics === true) {
-                // Le conteneur charge GA4 mais ne relaie pas les événements personnalisés.
-                const gtag = function () { window.dataLayer.push(arguments); };
-                gtag('event', 'generate_lead', {send_to: 'G-N95HZH51LL'});
-              }
-            }
-          } else {
-            throw new Error((result && result.error) || 'SERVER');
-          }
-        } catch (err) {
-          showSubmitError(submitErrorMessage(err && err.message));
-        } finally {
-          clearTimeout(timeout);
-          isSending = false;
-          submitBtn.disabled = false;
-          submitBtn.classList.remove('opacity-70', 'cursor-wait');
-          submitBtn.innerHTML = originalBtn;
-        }
+        help.textContent = 'Confirmez l’envoi dans votre messagerie. Si elle ne s’ouvre pas, copiez le texte et envoyez-le à';
+        window.location.href = link;
       });
     }
-
-    function resetQuoteForm() {
-      quoteForm.reset();
-      uploadedPhotos.forEach(p => URL.revokeObjectURL(p.url));
-      uploadedPhotos = [];
-      renderPhotoPreviews();
-      document.querySelectorAll('#quote-form .input-error').forEach(el => el.classList.remove('input-error'));
-      hideFieldsError();
-      hideSubmitError();
-      document.getElementById('err-photos').classList.add('hidden');
-      document.getElementById('info-photos').classList.add('hidden');
-      document.getElementById('form-success').classList.add('hidden');
-      document.getElementById('form-fields-wrapper').classList.remove('hidden');
-    }
-
 
     // Pré-remplissage de la ville depuis les pages locales (ex. /devis/?ville=Créteil)
     function prefillFromUrl() {
@@ -747,40 +500,4 @@
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-})();
-
-/* Mesure d'audience maison, sans cookie ni stockage dans le navigateur (16/12/2026).
-   Envoie seulement : la page vue, le site d'origine, et les clics « Appeler », WhatsApp, e-mail ou formulaire de devis.
-   Aucune donnée saisie n'est envoyée. L'adresse IP n'est pas enregistrée (voir /confidentialite/). */
-(function () {
-  'use strict';
-  var URL_M = 'https://app.net-et-net.fr/api/public/mesure';
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-mesure-off]');
-    if (!b) return;
-    try { localStorage.setItem('nn_mesure_off', '1'); } catch (x) {}
-    b.textContent = 'c’est fait : vous n’êtes plus compté sur cet appareil';
-  });
-  var refus = false;
-  try { refus = localStorage.getItem('nn_mesure_off') === '1'; } catch (e) {}
-  if (refus || navigator.doNotTrack === '1' || window.doNotTrack === '1' || !navigator.sendBeacon) return;
-  function envoi(o) {
-    o.p = location.pathname;
-    try { navigator.sendBeacon(URL_M, new Blob([JSON.stringify(o)], { type: 'text/plain' })); } catch (e) {}
-  }
-  var ref = '';
-  try { if (document.referrer && new URL(document.referrer).hostname !== location.hostname) ref = new URL(document.referrer).hostname; } catch (e) {}
-  var utm = (location.search.match(/[?&]utm_source=([^&]+)/) || [])[1] || '';
-  envoi({ t: 'v', r: ref, u: decodeURIComponent(utm) });
-  setInterval(function () { if (document.visibilityState === 'visible') envoi({ t: 'h' }); }, 15000);
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href]');
-    if (!a) return;
-    var h = a.getAttribute('href') || '';
-    var k = /^tel:/.test(h) ? 'tel' : /wa\.me|whatsapp/.test(h) ? 'wa' : /^mailto:/.test(h) ? 'mail' : null;
-    if (k) envoi({ t: 'a', a: k });
-  }, true);
-  document.addEventListener('nn-devis-accepte-serveur', function () {
-    envoi({ t: 'a', a: 'form' });
-  });
 })();

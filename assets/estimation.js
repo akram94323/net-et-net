@@ -3,8 +3,7 @@
   'use strict';
 
   /* ==========================================================================
-     TARIFS — grille unique de Net & Net, lue sur app.net-et-net.fr/api/public/tarifs
-     (le responsable la modifie dans l'appli). Les valeurs ci-dessous servent de secours.
+     TARIFS — grille locale de Net & Net.
      Débarras : volume (m³) = surface × m³ par m² ; prix = volume × prix du m³ (selon l'encombrement), puis majorations.
      Nettoyage : surface × tarif au m² ; « très sale » = + % sur le nettoyage ; vitres à l'unité ; murs au m².
      ========================================================================== */
@@ -262,23 +261,14 @@
     cta.removeAttribute('aria-disabled');
   }
 
-  // affiche les tarifs dans le formulaire, puis lit la grille à jour
+  // Affiche la grille locale.
   function afficherTarifs() {
     const val = { seuil: T.stationnement_seuil_m, net_apres_debarras: T.nettoyage_m2.apres_debarras, net_finbail: T.nettoyage_m2.finbail,
                   net_travaux: T.nettoyage_m2.travaux, vitres_fenetre: T.vitres_fenetre, vitres_baie: T.vitres_baie, murs_m2: T.murs_m2 };
     document.querySelectorAll('[data-t]').forEach(el => { if (val[el.dataset.t] != null) el.textContent = String(val[el.dataset.t]).replace('.', ','); });
   }
   afficherTarifs();
-  if (window.fetch) {
-    fetch('https://app.net-et-net.fr/api/public/tarifs', { credentials: 'omit' })
-      .then(r => r.ok ? r.json() : null)
-      .then(t => {
-        if (!t || !t.debarras_m3 || !t.nettoyage_m2 || !Array.isArray(t.fourchette_site)) return;
-        Object.keys(T).forEach(k => { if (t[k] != null) T[k] = t[k]; });
-        afficherTarifs(); render();
-      })
-      .catch(() => {});
-  }
+
 
   form.addEventListener('input', render);
   form.addEventListener('change', render);

@@ -230,77 +230,31 @@
                   <textarea id="f-msg" rows="4" placeholder="Décrivez l'espace, le volume estimé, l'accès, vos délais..." class="cyber-input w-full px-4 py-3.5 rounded-xl text-sm resize-y"></textarea>
                 </div>
 
-                <!-- Zone d'upload de photos -->
-                <div>
-                  <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
-                    Photos de l'espace
-                    <span class="normal-case font-normal text-slate-400">(facultatif, mais recommandé pour un devis précis)</span>
-                  </label>
-                  <div id="drop-zone" class="relative rounded-2xl border-2 border-dashed border-white/15 hover:border-cyber-cyan/60 bg-white/[0.02] hover:bg-cyber-cyan/[0.04] transition-all p-8 text-center cursor-pointer group">
-                    <input type="file" id="f-photos" accept="image/*" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-                    <div class="w-12 h-12 mx-auto rounded-xl bg-cyber-cyan/10 border border-cyber-cyan/25 flex items-center justify-center text-cyber-cyan text-xl mb-3 group-hover:scale-110 transition-transform">
-                      <svg class="ic " aria-hidden="true" focusable="false"><use href="#i-cloud-upload-alt"/></svg>
-                    </div>
-                    <p class="text-sm text-slate-200">
-                      Glissez vos photos ici ou <strong class="text-cyber-cyan">cliquez pour parcourir</strong>
-                    </p>
-                    <p class="text-xs text-slate-500 mt-1">JPG, PNG — jusqu'à 8 photos</p>
-                  </div>
-
-                  <!-- Prévisualisations -->
-                  <div id="photo-previews" class="flex flex-wrap gap-3 mt-4 justify-center"></div>
-
-                  <p id="info-photos" class="hidden text-xs text-amber-400 mt-2 flex items-center gap-1.5">
-                    <svg class="ic " aria-hidden="true" focusable="false"><use href="#i-info-circle"/></svg> Maximum 8 photos : les photos en trop n'ont pas été ajoutées.
-                  </p>
-
-                  <p id="err-photos" class="hidden text-xs text-cyber-coral mt-2 flex items-center gap-1.5">
-                    <svg class="ic " aria-hidden="true" focusable="false"><use href="#i-exclamation-circle"/></svg> Veuillez ajouter au moins une photo de l'espace à débarrasser ou nettoyer.
-                  </p>
-                </div>
-
-                <!-- Champ piège anti-spam (invisible pour les humains) -->
-                <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">
-                  <label for="f-company">Ne pas remplir ce champ</label>
-                  <input type="text" id="f-company" name="company_site" tabindex="-1" autocomplete="off" />
-                </div>
+                <p class="text-sm text-slate-300">Votre messagerie s’ouvrira avec la demande préremplie. Ajoutez vos photos si vous le souhaitez, puis cliquez sur « Envoyer ».</p>
 
                 <p id="err-fields" role="alert" class="hidden text-xs text-cyber-coral flex items-center gap-1.5">
                   <svg class="ic " aria-hidden="true" focusable="false"><use href="#i-exclamation-circle"/></svg> <span id="err-fields-text">Veuillez remplir tous les champs obligatoires marqués d'un astérisque (*).</span>
                 </p>
 
-                <p id="err-submit" role="alert" class="hidden text-sm text-cyber-coral bg-cyber-coral/10 border border-cyber-coral/30 rounded-xl px-4 py-3 flex items-start gap-2.5">
-                  <svg class="ic mt-0.5" aria-hidden="true" focusable="false"><use href="#i-exclamation-triangle"/></svg> <span id="err-submit-text"></span>
-                </p>
+
 
                 <button type="submit" class="w-full btn-neon-coral text-white font-semibold py-4 rounded-full text-base flex items-center justify-center gap-2.5 mt-2">
                   <svg class="ic " aria-hidden="true" focusable="false"><use href="#i-paper-plane"/></svg>
-                  <span>Envoyer ma demande de devis</span>
+                  <span>Préparer mon e-mail de devis</span>
                 </button>
 
-                <p class="text-center text-xs text-slate-400 flex items-center justify-center gap-1.5 pt-1">
-                  <svg class="ic text-cyber-cyan" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg> Vos données restent confidentielles. Devis 100% gratuit et sans engagement.
-                </p>
+                <div id="mail-panel" hidden aria-live="polite">
+                  <p class="text-sm text-white"><span id="mail-help"></span> <a class="text-cyber-cyan" href="mailto:contact@net-et-net.fr">contact@net-et-net.fr</a>.</p>
+                  <textarea readonly id="draft" aria-label="Texte de la demande" rows="8" class="cyber-input w-full p-4 rounded-xl text-sm mt-4"></textarea>
+                  <button type="button" class="btn-neon-cyan px-6 py-3 rounded-full mt-2" id="copy-mail">Copier le texte</button>
+                </div>
                 <p class="text-center text-xs text-slate-500 leading-relaxed">
                   Vos données (nom, coordonnées, description et photos) sont utilisées par Net &amp; Net uniquement pour traiter votre demande de devis et préparer l'intervention ; elles ne sont jamais vendues. Vous pouvez y accéder, les corriger ou les faire effacer en écrivant à <a href="mailto:contact@net-et-net.fr" class="text-cyber-cyan hover:underline">contact@net-et-net.fr</a>. Évitez de photographier des personnes ou des documents personnels.
                   <a href="/confidentialite/" class="text-cyber-cyan hover:underline">En savoir plus</a> · <a href="/cgv/" class="text-cyber-cyan hover:underline">CGV</a>
                 </p>
               </div>
 
-              <!-- Écran de confirmation -->
-              <div id="form-success" class="hidden text-center py-10 px-4">
-                <div class="w-20 h-20 mx-auto rounded-full bg-cyber-cyan/15 border border-cyber-cyan/40 flex items-center justify-center text-cyber-cyan text-3xl mb-6 shadow-[0_0_30px_rgba(0,245,212,0.3)]">
-                  <svg class="ic " aria-hidden="true" focusable="false"><use href="#i-check"/></svg>
-                </div>
-                <h3 class="font-display text-2xl sm:text-3xl font-bold text-white mb-3">Demande envoyée !</h3>
-                <p class="text-slate-300 max-w-md mx-auto leading-relaxed mb-8">
-                  Merci pour votre demande. Notre équipe l'étudie et vous recontacte <strong class="text-cyber-cyan">sous 24&nbsp;h</strong>.<br /><br />
-                  Un doute ? Appelez-nous au <a href="tel:+33972211149" class="text-cyber-cyan font-semibold hover:underline">09 72 21 11 49</a> ou écrivez-nous sur <a href="https://wa.me/33758695823?text=Bonjour%20Net%20%26%20Net%2C%20je%20souhaite%20un%20devis%20gratuit." target="_blank" rel="noopener" class="text-emerald-400 font-semibold hover:underline">WhatsApp</a>.
-                </p>
-                <button type="button" onclick="resetQuoteForm()" class="btn-neon-cyan text-sm font-semibold px-6 py-3 rounded-full">
-                  Faire une nouvelle demande
-                </button>
-              </div>
+
             </form>
           </div>
         </div>
@@ -403,6 +357,6 @@
     <svg class="ic text-sm" aria-hidden="true" focusable="false"><use href="#i-arrow-up"/></svg>
   </button>
 
-  <script src="/assets/app.js?v=20261229" defer></script>
+  <script src="/assets/app.js?v=20270101mail" defer></script>
 </body>
 </html>
